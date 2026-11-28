@@ -104,6 +104,13 @@ The chat on `/about` answers as you, from `llms-full.txt`, the bookshelf and the
 20 messages a day and the whole site 400 (`AVATAR_DAILY_PER_VISITOR`, `AVATAR_DAILY_TOTAL`); set a
 spend limit in the Anthropic console as the final ceiling.
 
+Security: only the site's own pages may call `/api/avatar` (Origin and Sec-Fetch-Site), with at most
+5 messages a minute per visitor, 500 characters a message, 16 KB a request and 8 turns of history.
+Answers are signed with `SESSION_SECRET` and only signed answers are accepted back as history, so a
+visitor can't forge earlier turns. The visitor's message is followed by a system reminder on every
+turn, and an answer that contains the prompt's canary word or its section markers is cut off and
+replaced. The private notes never leave the server.
+
 `evals/avatar.json` holds the questions visitors are likely to ask, with what each answer must and
 must not say. `pnpm eval:avatar --url https://rickmff.com` asks each one, grades it with Claude and
 writes a report to `evals/runs/`. It needs `ANTHROPIC_API_KEY` and `CONTENT_API_TOKEN` locally (the

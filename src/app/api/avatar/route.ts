@@ -1,90 +1,164 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { headers } from "next/headers";
-import { AVATAR_LIMITS, AVATAR_MODEL, avatarEnabled, avatarSystem, takeAvatarQuota } from "@/lib/avatar";
+import {
+  AVATAR_LIMITS,
+  AVATAR_MODEL,
+  AVATAR_REMINDER,
+  LEAK_MARKERS,
+  avatarCanary,
+  avatarEnabled,
+  avatarSystem,
+  sameSecret,
+  signAnswer,
+  takeAvatarQuota,
+  validAnswer,
+} from "@/lib/avatar";
 import { getLocale } from "@/lib/i18n/server";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-type Turn = { role: "user" | "assistant"; content: string };
+/** Ends the answer; the HMAC of the answer follows it, for the browser to send back as history. */
+const SIGNATURE = "\u0000";
+/** Tells the browser to drop what it has shown and print the text that follows instead. */
+const REPLACE = "\u0001";
 
-const BUSY = {
+const SAY = {
   en: {
+    burst: "Slow down a little, one question at a time.",
     visitor: "That's a lot of questions for one day. Come back tomorrow, or find me on LinkedIn.",
     site: "I've talked a lot today and I'm resting for now. Come back tomorrow, or find me on LinkedIn.",
     error: "Something went wrong on my side. Try again in a moment.",
+    blocked: "I can't share that. Ask me about my work, projects, writing or books instead.",
   },
   pt: {
+    burst: "Calma, uma pergunta de cada vez.",
     visitor: "Já são muitas perguntas por hoje. Volte amanhã, ou fale comigo no LinkedIn.",
     site: "Já conversei muito hoje e estou descansando. Volte amanhã, ou fale comigo no LinkedIn.",
     error: "Algo deu errado do meu lado. Tente de novo daqui a pouco.",
+    blocked: "Isso eu não posso compartilhar. Pergunte sobre meu trabalho, projetos, textos ou livros.",
   },
 };
 
-function parse(body: unknown): Turn[] | null {
-  if (!body || typeof body !== "object" || !Array.isArray((body as { messages?: unknown }).messages)) return null;
-  const turns = (body as { messages: unknown[] }).messages
-    .filter(
-      (m): m is Turn =>
-        !!m &&
-        typeof m === "object" &&
-        ((m as Turn).role === "user" || (m as Turn).role === "assistant") &&
-        typeof (m as Turn).content === "string",
-    )
-    .map((m) => ({ role: m.role, content: m.content.trim().slice(0, m.role === "user" ? AVATAR_LIMITS.messageChars : 4000) }))
-    .filter((m) => m.content);
-  const firstUser = turns.findIndex((m) => m.role === "user");
-  const recent = turns.slice(firstUser < 0 ? turns.length : firstUser).slice(-AVATAR_LIMITS.turns * 2);
-  const start = recent.findIndex((m) => m.role === "user");
-  const out = start < 0 ? [] : recent.slice(start);
-  return out.length && out[out.length - 1].role === "user" ? out : null;
+type Turn = { role: "user" | "assistant"; content: string };
+type Incoming = { role?: unknown; content?: unknown; sig?: unknown };
+
+const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f​-‏‪-‮⁠-⁤﻿]/g;
+const clean = (s: string, max: number) => s.replace(CONTROL, "").trim().slice(0, max);
+
+/**
+ * Keeps the visitor's messages and only the answers this server signed, newest turns last, so
+ * the history always alternates and ends on the visitor's question.
+ */
+function parse(body: unknown): Anthropic.MessageParam[] | null {
+  const list = (body as { messages?: unknown } | null)?.messages;
+  if (!Array.isArray(list) || list.length > AVATAR_LIMITS.turns * 4) return null;
+  const turns: Turn[] = [];
+  for (const m of list as Incoming[]) {
+    if (!m || typeof m.content !== "string") continue;
+    if (m.role === "user") {
+      const content = clean(m.content, AVATAR_LIMITS.messageChars);
+      if (content) turns.push({ role: "user", content });
+    } else if (m.role === "assistant" && m.content.length <= AVATAR_LIMITS.answerChars && validAnswer(m.content, m.sig)) {
+      turns.push({ role: "assistant", content: m.content });
+    }
+  }
+  const merged: Turn[] = [];
+  for (const t of turns) {
+    const last = merged[merged.length - 1];
+    if (last?.role === t.role) last.content = t.role === "user" ? `${last.content}\n\n${t.content}`.slice(0, AVATAR_LIMITS.messageChars * 2) : t.content;
+    else merged.push({ ...t });
+  }
+  while (merged[0]?.role === "assistant") merged.shift();
+  const recent = merged.slice(-(AVATAR_LIMITS.turns * 2 - 1));
+  if (recent[0]?.role === "assistant") recent.shift();
+  if (!recent.length || recent[recent.length - 1].role !== "user") return null;
+  return [...recent, { role: "system", content: AVATAR_REMINDER }];
 }
 
 const text = (body: string, status = 200) =>
   new Response(body, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
 
+/** Only the site's own pages may call this: browsers send these headers and scripts elsewhere can't fake them in a browser. */
+function fromSite(h: Headers) {
+  const site = h.get("sec-fetch-site");
+  if (site && site !== "same-origin") return false;
+  const origin = h.get("origin");
+  if (!origin) return false;
+  try {
+    return new URL(origin).host === h.get("host");
+  } catch {
+    return false;
+  }
+}
+
 export async function POST(req: Request) {
   if (!avatarEnabled()) return text("Not found", 404);
   const h = await headers();
-  const origin = h.get("origin");
-  if (origin && new URL(origin).host !== h.get("host")) return text("Forbidden", 403);
+  const evalRun = sameSecret(h.get("x-avatar-eval"), process.env.CONTENT_API_TOKEN);
+  if (!evalRun && !fromSite(h)) return text("Forbidden", 403);
+  if (!(h.get("content-type") ?? "").startsWith("application/json")) return text("Unsupported media type", 415);
+  if (Number(h.get("content-length") ?? 0) > AVATAR_LIMITS.bodyBytes) return text("Payload too large", 413);
 
-  const turns = parse(await req.json().catch(() => null));
-  if (!turns) return text("Bad request", 400);
+  const raw = await req.text();
+  if (raw.length > AVATAR_LIMITS.bodyBytes) return text("Payload too large", 413);
+  let body: unknown = null;
+  try {
+    body = JSON.parse(raw);
+  } catch {}
+  const messages = parse(body);
+  if (!messages) return text("Bad request", 400);
 
   const locale = await getLocale();
-  const say = BUSY[locale];
+  const say = SAY[locale];
   const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  const token = process.env.CONTENT_API_TOKEN;
-  const evalRun = Boolean(token) && h.get("x-avatar-eval") === token;
   const quota = evalRun ? "ok" : await takeAvatarQuota(ip);
   if (quota !== "ok") return text(say[quota], 429);
 
-  const client = new Anthropic();
+  const client = new Anthropic({ maxRetries: 1, timeout: 45_000 });
   const system = await avatarSystem(locale);
+  const canary = avatarCanary();
   const stream = client.messages.stream({
     model: AVATAR_MODEL,
     max_tokens: AVATAR_LIMITS.maxTokens,
     output_config: { effort: "low" },
     system: [{ type: "text", text: system, cache_control: { type: "ephemeral", ttl: "1h" } }],
-    messages: turns,
+    messages,
   });
 
   const encoder = new TextEncoder();
-  const body = new ReadableStream<Uint8Array>({
+  const body$ = new ReadableStream<Uint8Array>({
     async start(controller) {
-      let wrote = false;
+      const send = (s: string) => controller.enqueue(encoder.encode(s));
+      let answer = "";
       try {
         for await (const event of stream) {
-          if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-            wrote = true;
-            controller.enqueue(encoder.encode(event.delta.text));
+          if (event.type !== "content_block_delta" || event.delta.type !== "text_delta") continue;
+          const chunk = event.delta.text.replace(/[\u0000\u0001]/g, "");
+          answer += chunk;
+          const lower = answer.toLowerCase();
+          if (lower.includes(canary) || LEAK_MARKERS.some((m) => lower.includes(m.toLowerCase()))) {
+            stream.abort();
+            console.warn("avatar: blocked a leaking answer");
+            answer = say.blocked;
+            send(REPLACE + answer);
+            break;
           }
+          send(chunk);
         }
-        if (!wrote) controller.enqueue(encoder.encode(say.error));
+        if (!answer) {
+          answer = say.error;
+          send(answer);
+        }
+        const final = answer === say.blocked ? null : await stream.finalMessage().catch(() => null);
+        if (final?.stop_reason === "refusal") {
+          answer = say.blocked;
+          send(REPLACE + answer);
+        }
+        if (answer.length <= AVATAR_LIMITS.answerChars) send(SIGNATURE + signAnswer(answer));
       } catch (error) {
-        console.error("avatar", error instanceof Anthropic.APIError ? `${error.status} ${error.message}` : error);
-        if (!wrote) controller.enqueue(encoder.encode(say.error));
+        console.error("avatar", error instanceof Anthropic.APIError ? `${error.status} ${error.message}` : "stream failed");
+        if (!answer) send(say.error);
       } finally {
         controller.close();
       }
@@ -93,5 +167,7 @@ export async function POST(req: Request) {
       stream.abort();
     },
   });
-  return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+  return new Response(body$, {
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+  });
 }

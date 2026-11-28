@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { localePath } from "@/lib/i18n/dict";
 import { useDict, useLocale } from "@/lib/i18n/client";
 
-type Turn = { role: "user" | "assistant"; content: string; done?: boolean };
+type Turn = { role: "user" | "assistant"; content: string; done?: boolean; sig?: string };
 type State = "idle" | "thinking" | "talking";
 
 const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -18,8 +18,8 @@ function render(md: string, locale: "en" | "pt") {
       const html = escape(p)
         .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
         .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label: string, url: string) => {
-          if (url.startsWith("/") && !url.startsWith("//")) return `<a href="${localePath(locale, url)}">${label}</a>`;
-          if (url.startsWith("https://")) return `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+          if (/^\/(?![/\\])/.test(url)) return `<a href="${localePath(locale, url)}">${label}</a>`;
+          if (url.startsWith("https://")) return `<a href="${url}" target="_blank" rel="noopener noreferrer nofollow">${label}</a>`;
           return label;
         })
         .replace(/\n/g, "<br>");
@@ -90,13 +90,21 @@ export function AvatarChat({ name }: { name: string }) {
   async function ask(question: string) {
     const q = question.trim();
     if (!q || busy) return;
-    const history: Turn[] = [...turns.map((m) => ({ role: m.role, content: m.content })), { role: "user", content: q }];
+    const history: Turn[] = [...turns.map((m) => ({ role: m.role, content: m.content, sig: m.sig })), { role: "user", content: q }];
     setTurns([...history, { role: "assistant", content: "" }]);
     setDraft("");
     setState("thinking");
     const controller = new AbortController();
     abort.current = controller;
+    let raw = "";
     let answer = "";
+    let sig: string | undefined;
+    const read = () => {
+      const [body, signature] = raw.split("\u0000");
+      const cut = body.lastIndexOf("\u0001");
+      answer = cut < 0 ? body : body.slice(cut + 1);
+      sig = signature || undefined;
+    };
     try {
       const res = await fetch("/api/avatar", {
         method: "POST",
@@ -112,7 +120,8 @@ export function AvatarChat({ name }: { name: string }) {
         if (done) break;
         const chunk = decoder.decode(value, { stream: true });
         if (!chunk) continue;
-        answer += chunk;
+        raw += chunk;
+        read();
         level.current = Math.min(1, level.current + 0.35 + chunk.length / 60);
         setState("talking");
         setTurns([...history, { role: "assistant", content: answer }]);
@@ -120,7 +129,7 @@ export function AvatarChat({ name }: { name: string }) {
     } catch {
       if (!answer) answer = "…";
     } finally {
-      if (!controller.signal.aborted) setTurns([...history, { role: "assistant", content: answer, done: true }]);
+      if (!controller.signal.aborted) setTurns([...history, { role: "assistant", content: answer, done: true, sig }]);
       setState("idle");
     }
   }
