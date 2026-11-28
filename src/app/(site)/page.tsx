@@ -42,7 +42,7 @@ export default async function Home() {
       <section className="wrap hero">
         <HalloweenBats /> {/* seasonal:halloween */}
         <NatalSnow /> {/* seasonal:natal */}
-        <h1 className="eyebrow hero-in hero-name">
+        <h1 className="sr-only">
           {settings.name} · {settings.role}
         </h1>
         <HeroLines text={settings.hero} />
