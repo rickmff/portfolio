@@ -2903,11 +2903,6 @@ button.book-read {
   align-items: center;
   gap: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-  transition: border-color 0.5s var(--ease);
-}
-.avatar-form:focus-within {
-  border-color: var(--ink);
 }
 .avatar-face {
   --level: 0;
