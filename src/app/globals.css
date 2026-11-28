@@ -153,10 +153,6 @@ a {
   padding-block: 200px var(--section-gap);
   text-align: center;
 }
-.hero-name {
-  margin: 0;
-  font-weight: 400;
-}
 .hero-lines {
   margin: 32px auto 0;
   max-width: 760px;
