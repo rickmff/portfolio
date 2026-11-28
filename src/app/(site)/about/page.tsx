@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "@/components/LocaleLink";
 import { notFound } from "next/navigation";
+import { AvatarChat } from "@/components/AvatarChat";
 import { JsonLd } from "@/components/JsonLd";
+import { avatarEnabled } from "@/lib/avatar";
 import { getPublishedProjects, getSettings } from "@/lib/data";
 import { getDict, getLocale } from "@/lib/i18n/server";
 import { renderMarkdown } from "@/lib/markdown";
@@ -70,6 +72,7 @@ export default async function AboutPage() {
           {list}
           {after && <div dangerouslySetInnerHTML={{ __html: renderMarkdown(after) }} />}
         </div>
+        {avatarEnabled() && <AvatarChat name={settings.name} />}
       </div>
     </article>
   );

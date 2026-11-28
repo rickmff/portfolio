@@ -104,7 +104,24 @@ const en = {
     eyebrow: "All projects",
     title: "Things I have built, from client sites to products of my own.",
   },
-  about: { eyebrow: "About", projects: "Projects" },
+  about: {
+    eyebrow: "About",
+    projects: "Projects",
+    avatar: {
+      label: "Ask me anything about my work",
+      thinking: "Thinking",
+      note: "An AI version of me. It can be wrong.",
+      you: "You",
+      reset: "Clear",
+      suggestions: [
+        "What are you building now?",
+        "How do you use AI in your work?",
+        "Which book would you recommend?",
+        "How does the Cylinder Phonograph work?",
+        "Where have you worked?",
+      ],
+    },
+  },
   harness: { eyebrow: "Harness", title: "The tools and setup I build with.", empty: "Coming soon." },
   language: "Language",
 };
@@ -197,7 +214,24 @@ const pt: Dict = {
     eyebrow: "Todos os projetos",
     title: "Coisas que construí, de sites para clientes a produtos meus.",
   },
-  about: { eyebrow: "Sobre", projects: "Projetos" },
+  about: {
+    eyebrow: "Sobre",
+    projects: "Projetos",
+    avatar: {
+      label: "Pergunte qualquer coisa sobre meu trabalho",
+      thinking: "Pensando",
+      note: "Uma versão de mim feita com IA. Pode errar.",
+      you: "Você",
+      reset: "Limpar",
+      suggestions: [
+        "No que você está trabalhando agora?",
+        "Como você usa IA no trabalho?",
+        "Que livro você recomenda?",
+        "Como funciona o Cylinder Phonograph?",
+        "Onde você já trabalhou?",
+      ],
+    },
+  },
   harness: { eyebrow: "Harness", title: "As ferramentas e o setup com que eu construo.", empty: "Em breve." },
   language: "Idioma",
 };

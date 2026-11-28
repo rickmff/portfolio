@@ -2807,3 +2807,272 @@ button.book-read {
   margin: 12px 0 0;
   font-size: 12px;
 }
+
+/* About avatar: one quiet input at the end of the page (src/components/AvatarChat.tsx). The
+   conversation grows above it. A small face sits in the field: it breathes when idle, a dot
+   circles it while it thinks, and it pulses with each streamed chunk (--level, set every frame)
+   while it talks. Suggestions cycle in the placeholder; Tab takes the one shown. */
+.avatar-chat {
+  max-width: 640px;
+  margin: 96px auto 0;
+}
+.avatar-log {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+}
+.avatar-msg {
+  animation: avatar-in 0.7s var(--ease) both;
+}
+.avatar-msg p {
+  margin: 0;
+}
+.avatar-msg p + p {
+  margin-top: 0.75em;
+}
+.avatar-user {
+  align-self: flex-end;
+  max-width: 80%;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+  text-align: right;
+}
+.avatar-assistant {
+  font-size: 17px;
+  line-height: 1.75;
+}
+.avatar-assistant a {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
+}
+.avatar-assistant a:hover {
+  text-decoration-color: currentColor;
+}
+.avatar-word {
+  animation: avatar-word 0.6s var(--ease) both;
+}
+@keyframes avatar-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(10px);
+  }
+}
+@keyframes avatar-word {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+.avatar-dots {
+  display: inline-flex;
+  gap: 5px;
+  padding: 10px 0;
+}
+.avatar-dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--faint);
+  animation: avatar-dot 1.2s var(--ease-soft) infinite;
+}
+.avatar-dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.avatar-dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes avatar-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+.avatar-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  transition: border-color 0.5s var(--ease);
+}
+.avatar-form:focus-within {
+  border-color: var(--ink);
+}
+.avatar-face {
+  --level: 0;
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.avatar-face img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface);
+  transform-origin: 50% 80%;
+  animation: avatar-breathe 5.2s var(--ease-soft) infinite;
+}
+.avatar-face::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  transition: border-color 0.4s var(--ease);
+}
+.avatar-form[data-state="talking"] .avatar-face img {
+  animation: none;
+  transform: scale(calc(1 + var(--level) * 0.08));
+}
+.avatar-form[data-state="talking"] .avatar-face::before {
+  border-color: rgb(229 72 77 / calc(var(--level) * 0.7));
+  transform: scale(calc(1 + var(--level) * 0.12));
+}
+.avatar-form[data-state="thinking"] .avatar-face::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform-origin: 1.5px 16px;
+  animation: avatar-orbit 1s linear infinite;
+}
+@keyframes avatar-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+@keyframes avatar-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.avatar-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.avatar-field input {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 28px;
+}
+.avatar-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+.avatar-hint-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--faint);
+  font-size: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  animation: avatar-hint 0.9s var(--ease) both;
+}
+@keyframes avatar-hint {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(6px);
+  }
+}
+.avatar-tab {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.avatar-tab kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+.avatar-tab span {
+  display: none;
+  font-size: 16px;
+}
+@media (hover: none) {
+  .avatar-tab kbd {
+    display: none;
+  }
+  .avatar-tab span {
+    display: inline;
+  }
+}
+.avatar-note {
+  margin: 12px 0 0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--faint);
+  animation: avatar-in 0.7s var(--ease) both;
+}
+.avatar-note button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.avatar-note button:hover {
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar-msg,
+  .avatar-word,
+  .avatar-note,
+  .avatar-hint-text,
+  .avatar-face img,
+  .avatar-form[data-state="thinking"] .avatar-face::after,
+  .avatar-dots span {
+    animation: none;
+  }
+  .avatar-form[data-state="talking"] .avatar-face img,
+  .avatar-form[data-state="talking"] .avatar-face::before {
+    transform: none;
+  }
+}
