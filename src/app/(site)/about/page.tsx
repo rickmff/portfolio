@@ -67,12 +67,12 @@ export default async function AboutPage() {
         <h1>{settings.name}</h1>
       </header>
       <div className="wrap">
-        {avatarEnabled() && <AvatarChat name={settings.name} />}
         <div className="prose about">
           <div dangerouslySetInnerHTML={{ __html: renderMarkdown(before) }} />
           {list}
           {after && <div dangerouslySetInnerHTML={{ __html: renderMarkdown(after) }} />}
         </div>
+        {avatarEnabled() && <AvatarChat name={settings.name} />}
       </div>
     </article>
   );
