@@ -3040,31 +3040,9 @@ button.book-read {
     display: inline;
   }
 }
-.avatar-note {
-  margin: 12px 0 0;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  color: var(--faint);
-  animation: avatar-in 0.7s var(--ease) both;
-}
-.avatar-note button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.avatar-note button:hover {
-  color: var(--ink);
-}
 @media (prefers-reduced-motion: reduce) {
   .avatar-msg,
   .avatar-word,
-  .avatar-note,
   .avatar-hint-text,
   .avatar-face img,
   .avatar-form[data-state="thinking"] .avatar-face::after,

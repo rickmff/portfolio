@@ -208,20 +208,6 @@ export function AvatarChat({ name }: { name: string }) {
           )}
         </span>
       </form>
-
-      {turns.length > 0 && (
-        <p className="avatar-note">
-          {t.note}
-          {!busy && (
-            <>
-              {" · "}
-              <button type="button" onClick={() => setTurns([])}>
-                {t.reset}
-              </button>
-            </>
-          )}
-        </p>
-      )}
     </section>
   );
 }

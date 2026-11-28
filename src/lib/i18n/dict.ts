@@ -110,9 +110,7 @@ const en = {
     avatar: {
       label: "Ask me anything about my work",
       thinking: "Thinking",
-      note: "An AI version of me. It can be wrong.",
       you: "You",
-      reset: "Clear",
       suggestions: [
         "What are you building now?",
         "How do you use AI in your work?",
@@ -220,9 +218,7 @@ const pt: Dict = {
     avatar: {
       label: "Pergunte qualquer coisa sobre meu trabalho",
       thinking: "Pensando",
-      note: "Uma versão de mim feita com IA. Pode errar.",
       you: "Você",
-      reset: "Limpar",
       suggestions: [
         "No que você está trabalhando agora?",
         "Como você usa IA no trabalho?",
