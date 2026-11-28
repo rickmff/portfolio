@@ -17,6 +17,7 @@ const GROUPS: { title: string; icon: IconName; keys: SettingKey[] }[] = [
   { title: "Home page", icon: "home", keys: ["hero", "heroBy", "heroByUrl", "now"] },
   { title: "Contact and links", icon: "link", keys: ["email", "github", "linkedin", "twitter", "discord", "cv"] },
   { title: "Search engines", icon: "globe", keys: ["googleVerification", "bingVerification"] },
+  { title: "About avatar", icon: "quote", keys: ["avatarNotes"] },
 ];
 
 const ICONS: Partial<Record<SettingKey, IconName>> = {
@@ -41,7 +42,7 @@ const ICONS: Partial<Record<SettingKey, IconName>> = {
   bingVerification: "globe",
 };
 
-const LONG: SettingKey[] = ["bio", "knowsAbout", "hero", "now"];
+const LONG: SettingKey[] = ["bio", "knowsAbout", "hero", "now", "avatarNotes"];
 
 /** "Short bio (one or two sentences …)" → a short property name and the rest as its hint. */
 function splitLabel(label: string) {

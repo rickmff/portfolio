@@ -125,3 +125,10 @@ export const harness = sqliteTable("harness", {
 export type Book = typeof books.$inferSelect;
 export type HarnessItem = typeof harness.$inferSelect;
 export type Post = typeof posts.$inferSelect;
+
+/** Message counters for the About avatar, one row per day and per visitor per day. */
+export const avatarUsage = sqliteTable("avatar_usage", {
+  key: varchar("key", { length: 96 }).primaryKey(),
+  count: integer("count").notNull().default(0),
+  day: varchar("day", { length: 10 }).notNull(),
+});

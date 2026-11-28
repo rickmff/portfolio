@@ -17,9 +17,11 @@
     "migrate:blob": "tsx scripts/migrate-uploads-to-blob.ts",
     "vercel-build": "node scripts/migrate.mjs && tsx scripts/seed.ts && next build",
     "migrate:turso": "tsx scripts/migrate-pg-to-turso.ts",
-    "check:editor": "tsx scripts/check-editor-roundtrip.ts"
+    "check:editor": "tsx scripts/check-editor-roundtrip.ts",
+    "eval:avatar": "tsx --env-file-if-exists=.env.local scripts/eval-avatar.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@flags-sdk/vercel": "^1.6.0",
     "@floating-ui/dom": "^1.8.0",
     "@libsql/client": "^0.18.0",

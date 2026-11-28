@@ -42,6 +42,7 @@ Projects, books and writing, with a small backoffice to manage it all.
         <li>Blog in English and Portuguese, with RSS.</li>
         <li>Content API at <code>/api/content</code> to publish from scripts.</li>
         <li>Sitemap, Open Graph images and <code>llms.txt</code>.</li>
+        <li>An AI avatar on About that answers from the site's content (Claude, opt-in with <code>ANTHROPIC_API_KEY</code>).</li>
       </ul>
     </td>
   </tr>
@@ -95,6 +96,18 @@ Without Turso variables, the app uses a local SQLite file (`./data/portfolio.db`
 | `pnpm db:studio` | Drizzle Studio. |
 
 </details>
+
+## About avatar
+
+The chat on `/about` answers as you, from `llms-full.txt`, the bookshelf and the private notes in
+`/admin` → Settings → About avatar. It shows only when `ANTHROPIC_API_KEY` is set. Each visitor gets
+20 messages a day and the whole site 400 (`AVATAR_DAILY_PER_VISITOR`, `AVATAR_DAILY_TOTAL`); set a
+spend limit in the Anthropic console as the final ceiling.
+
+`evals/avatar.json` holds the questions visitors are likely to ask, with what each answer must and
+must not say. `pnpm eval:avatar --url https://rickmff.com` asks each one, grades it with Claude and
+writes a report to `evals/runs/`. It needs `ANTHROPIC_API_KEY` and `CONTENT_API_TOKEN` locally (the
+token skips the daily limits). `--only who,rate` runs some cases.
 
 ## Deploy
 

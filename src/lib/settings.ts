@@ -37,6 +37,10 @@ export const SETTING_KEYS = {
   bingVerification: { label: "Bing Webmaster Tools code (the content of its msvalidate.01 meta tag)", fallback: "" },
   cv: { label: "CV (PDF link, not shown on the public site; upload a file below to replace it)", fallback: "" },
   about: { label: "About page (Markdown)", fallback: "" },
+  avatarNotes: {
+    label: "Avatar notes (private: facts and opinions only the About avatar may use, never shown on the site)",
+    fallback: "",
+  },
 } as const;
 
 export type SettingKey = keyof typeof SETTING_KEYS;
