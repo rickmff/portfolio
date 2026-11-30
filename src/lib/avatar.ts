@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getBooks, getSettings } from "./data";
@@ -22,8 +22,10 @@ export const AVATAR_LIMITS = {
   perMinute: 5,
   /** Tokens in one answer: a few short paragraphs. */
   maxTokens: 600,
-  /** Messages one visitor (hashed IP) may send per day. */
+  /** Messages one browser (its signed visitor cookie) may send per day. */
   perVisitor: Number(process.env.AVATAR_DAILY_PER_VISITOR) || 20,
+  /** Messages one network (IPv4 address or IPv6 /64) may send per day, above perVisitor so a shared office or carrier NAT still works. */
+  perNetwork: Number(process.env.AVATAR_DAILY_PER_NETWORK) || 40,
   /** Messages the whole site may send per day, the hard ceiling on spend. */
   perDay: Number(process.env.AVATAR_DAILY_TOTAL) || 400,
 };
@@ -122,9 +124,40 @@ ${text}
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-/** One-way hash of the visitor's address, salted per day, so the table never stores an IP. */
-const visitorKey = (ip: string, day: string) =>
-  createHash("sha256").update(`${secret()}:${day}:${ip}`).digest("hex").slice(0, 32);
+export const AVATAR_COOKIE = "avatar_v";
+
+/**
+ * Each browser gets a random id signed with SESSION_SECRET, kept in an HttpOnly cookie. The daily
+ * count follows the cookie as well as the network, so a visitor whose address changes (mobile
+ * data, VPN, Private Relay) keeps the same count, and a visitor who clears cookies keeps the
+ * network's.
+ */
+export function readVisitor(cookie: string | undefined) {
+  const [id, sig] = (cookie ?? "").split(".");
+  return id && sig && sameSecret(sig, signVisitor(id)) ? id : null;
+}
+
+const signVisitor = (id: string) => createHmac("sha256", secret()).update(`visitor:${id}`).digest("base64url").slice(0, 22);
+
+export function newVisitor() {
+  const id = randomBytes(16).toString("base64url");
+  return { id, cookie: `${id}.${signVisitor(id)}` };
+}
+
+/** The part of an address one person controls: the whole IPv4 address, or the /64 of an IPv6 one. */
+export function network(ip: string) {
+  if (!ip.includes(":")) return ip;
+  const [head] = ip.split("%");
+  const parts = head.split("::");
+  const left = parts[0] ? parts[0].split(":") : [];
+  const right = parts[1] ? parts[1].split(":") : [];
+  const full = parts.length > 1 ? [...left, ...Array(8 - left.length - right.length).fill("0"), ...right] : left;
+  return full.slice(0, 4).map((h) => h.toLowerCase().replace(/^0+(?=.)/, "")).join(":") + "::/64";
+}
+
+/** One-way hash salted per day, so the table never stores an address or a cookie id. */
+const hashKey = (kind: string, value: string, day: string) =>
+  createHash("sha256").update(`${secret()}:${kind}:${day}:${value}`).digest("hex").slice(0, 32);
 
 async function bump(key: string, day: string) {
   const [row] = await db
@@ -135,15 +168,20 @@ async function bump(key: string, day: string) {
   return row.count;
 }
 
-/** Counts one message and says whether it goes over a limit. Old days are cleared as it goes. */
-export async function takeAvatarQuota(ip: string): Promise<"ok" | "burst" | "visitor" | "site"> {
+/**
+ * Counts one message against the browser and its network, by minute and by day, then against the
+ * whole site. Old days are cleared as it goes.
+ */
+export async function takeAvatarQuota(ip: string, visitor: string): Promise<"ok" | "burst" | "visitor" | "site"> {
   const day = today();
-  const visitor = visitorKey(ip, day);
   const minute = new Date().toISOString().slice(11, 16);
-  if ((await bump(`m:${visitor}:${minute}`, day)) > AVATAR_LIMITS.perMinute) return "burst";
-  const mine = await bump(`v:${visitor}`, day);
-  if (mine === 1) await db.delete(schema.avatarUsage).where(sql`${schema.avatarUsage.day} < ${day}`);
-  if (mine > AVATAR_LIMITS.perVisitor) return "visitor";
+  const net = hashKey("net", network(ip), day);
+  const me = hashKey("visitor", visitor, day);
+  const [netMinute, meMinute] = await Promise.all([bump(`m:n:${net}:${minute}`, day), bump(`m:v:${me}:${minute}`, day)]);
+  if (Math.max(netMinute, meMinute) > AVATAR_LIMITS.perMinute) return "burst";
+  const [netDay, meDay] = await Promise.all([bump(`n:${net}`, day), bump(`v:${me}`, day)]);
+  if (meDay === 1) await db.delete(schema.avatarUsage).where(sql`${schema.avatarUsage.day} < ${day}`);
+  if (meDay > AVATAR_LIMITS.perVisitor || netDay > AVATAR_LIMITS.perNetwork) return "visitor";
   const total = await bump(`day:${day}`, day);
   return total > AVATAR_LIMITS.perDay ? "site" : "ok";
 }

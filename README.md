@@ -100,12 +100,18 @@ Without Turso variables, the app uses a local SQLite file (`./data/portfolio.db`
 ## About avatar
 
 The chat on `/about` answers as you, from `llms-full.txt`, the bookshelf and the private notes in
-`/admin` → Settings → About avatar. It shows only when `ANTHROPIC_API_KEY` is set. Each visitor gets
-20 messages a day and the whole site 400 (`AVATAR_DAILY_PER_VISITOR`, `AVATAR_DAILY_TOTAL`); set a
-spend limit in the Anthropic console as the final ceiling.
+`/admin` → Settings → About avatar. It shows only when `ANTHROPIC_API_KEY` and `SESSION_SECRET` are
+set. Each browser gets 20 messages a day, each network (IPv4 address or IPv6 /64) 40, and the whole
+site 400 (`AVATAR_DAILY_PER_VISITOR`, `AVATAR_DAILY_PER_NETWORK`, `AVATAR_DAILY_TOTAL`); set a spend
+limit in the Anthropic console as the final ceiling. A browser is a signed HttpOnly cookie, so a
+reload, a new tab or a new IP keeps the count, and clearing cookies still leaves the network's.
 
-Security: only the site's own pages may call `/api/avatar` (Origin and Sec-Fetch-Site), with at most
-5 messages a minute per visitor, 500 characters a message, 16 KB a request and 8 turns of history.
+Security: only a browser on the site's own pages may call `/api/avatar`: Origin, the Sec-Fetch
+headers and a browser user agent are required, known crawlers, agents and HTTP libraries are refused,
+and Vercel BotID (`src/instrumentation-client.ts`, `checkBotId()` in the route) blocks headless and
+scripted browsers. Turn on BotID Deep Analysis in Vercel → Firewall → Rules for the stronger check.
+Each browser and network get at most 5 messages a minute, 500 characters a message, 16 KB a request
+and 8 turns of history.
 Answers are signed with `SESSION_SECRET` and only signed answers are accepted back as history, so a
 visitor can't forge earlier turns. The visitor's message is followed by a system reminder on every
 turn, and an answer that contains the prompt's canary word or its section markers is cut off and
