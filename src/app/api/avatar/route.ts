@@ -1,6 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { headers } from "next/headers";
+import { checkBotId } from "botid/server";
+import { cookies, headers } from "next/headers";
 import {
+  AVATAR_COOKIE,
   AVATAR_LIMITS,
   AVATAR_MODEL,
   AVATAR_REMINDER,
@@ -8,6 +10,8 @@ import {
   avatarCanary,
   avatarEnabled,
   avatarSystem,
+  newVisitor,
+  readVisitor,
   sameSecret,
   signAnswer,
   takeAvatarQuota,
@@ -30,6 +34,7 @@ const SAY = {
     site: "I've talked a lot today and I'm resting for now. Come back tomorrow, or find me on LinkedIn.",
     error: "Something went wrong on my side. Try again in a moment.",
     blocked: "I can't share that. Ask me about my work, projects, writing or books instead.",
+    bot: "I couldn't tell you're a person. Reload the page and try again.",
   },
   pt: {
     burst: "Calma, uma pergunta de cada vez.",
@@ -37,6 +42,7 @@ const SAY = {
     site: "Já conversei muito hoje e estou descansando. Volte amanhã, ou fale comigo no LinkedIn.",
     error: "Algo deu errado do meu lado. Tente de novo daqui a pouco.",
     blocked: "Isso eu não posso compartilhar. Pergunte sobre meu trabalho, projetos, textos ou livros.",
+    bot: "Não consegui confirmar que você é uma pessoa. Recarregue a página e tente de novo.",
   },
 };
 
@@ -79,10 +85,19 @@ function parse(body: unknown): Anthropic.MessageParam[] | null {
 const text = (body: string, status = 200) =>
   new Response(body, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
 
-/** Only the site's own pages may call this: browsers send these headers and scripts elsewhere can't fake them in a browser. */
+/** Clients that say they are a crawler, an agent or a script, by user agent. */
+const AUTOMATED =
+  /bot|crawl|spider|slurp|scrape|headless|phantom|puppeteer|playwright|selenium|webdriver|curl|wget|httpie|python|requests|aiohttp|axios|node-fetch|undici|go-http|java\/|okhttp|libwww|postman|insomnia|gpt|chatgpt|openai|claude|anthropic|perplexity|cohere|bytespider|ccbot|diffbot|agent/i;
+
+/**
+ * Only a browser on the site's own pages may call this. Browsers send the Sec-Fetch headers on
+ * every fetch and scripts in a page cannot change them; a client that leaves them out is not a
+ * current browser. The Origin must be this host too.
+ */
 function fromSite(h: Headers) {
-  const site = h.get("sec-fetch-site");
-  if (site && site !== "same-origin") return false;
+  if (h.get("sec-fetch-site") !== "same-origin" || h.get("sec-fetch-mode") !== "cors" || h.get("sec-fetch-dest") !== "empty") return false;
+  const ua = h.get("user-agent") ?? "";
+  if (!ua.startsWith("Mozilla/5.0") || AUTOMATED.test(ua) || !h.get("accept-language")) return false;
   const origin = h.get("origin");
   if (!origin) return false;
   try {
@@ -111,8 +126,23 @@ export async function POST(req: Request) {
 
   const locale = await getLocale();
   const say = SAY[locale];
+  if (!evalRun) {
+    const verdict = await checkBotId();
+    if (verdict.isBot) {
+      console.warn("avatar: blocked a bot");
+      return text(say.bot, 403);
+    }
+  }
+
+  const jar = await cookies();
+  let visitor = readVisitor(jar.get(AVATAR_COOKIE)?.value);
+  if (!visitor) {
+    const fresh = newVisitor();
+    visitor = fresh.id;
+    jar.set(AVATAR_COOKIE, fresh.cookie, { httpOnly: true, secure: true, sameSite: "strict", path: "/api/avatar", maxAge: 60 * 60 * 24 * 30 });
+  }
   const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  const quota = evalRun ? "ok" : await takeAvatarQuota(ip);
+  const quota = evalRun ? "ok" : await takeAvatarQuota(ip, visitor);
   if (quota !== "ok") return text(say[quota], 429);
 
   const client = new Anthropic({ maxRetries: 1, timeout: 45_000 });
