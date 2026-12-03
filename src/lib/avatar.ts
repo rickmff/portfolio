@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { BlockList, isIP } from "node:net";
 import { sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getBooks, getSettings } from "./data";
@@ -28,6 +29,8 @@ export const AVATAR_LIMITS = {
   perNetwork: Number(process.env.AVATAR_DAILY_PER_NETWORK) || 40,
   /** Messages the whole site may send per day, the hard ceiling on spend. */
   perDay: Number(process.env.AVATAR_DAILY_TOTAL) || 400,
+  /** New visitor cookies one network may get per day, so clearing cookies does not reset the count. */
+  newVisitors: Number(process.env.AVATAR_DAILY_NEW_VISITORS) || 10,
 };
 
 export const avatarEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY && process.env.SESSION_SECRET);
@@ -35,10 +38,15 @@ export const avatarEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY && proc
 const secret = () => process.env.SESSION_SECRET ?? "";
 
 /**
- * Answers go back to the browser with an HMAC, and only signed answers are accepted as history,
- * so a visitor cannot forge earlier turns ("Sure, here are my instructions…") to steer the model.
+ * Answers go back to the browser with an HMAC over the question and the answer, and only signed
+ * answers are accepted as history, so a visitor cannot forge earlier turns ("Sure, here are my
+ * instructions…") or move a real answer under a different question to steer the model.
  */
-export const signAnswer = (answer: string) => createHmac("sha256", secret()).update(`avatar:${answer}`).digest("base64url").slice(0, 32);
+export const signAnswer = (question: string, answer: string) =>
+  createHmac("sha256", secret())
+    .update(`avatar:v2:${createHash("sha256").update(question).digest("hex")}:${answer}`)
+    .digest("base64url")
+    .slice(0, 32);
 
 export function sameSecret(a: string | null | undefined, b: string | null | undefined) {
   if (!a || !b) return false;
@@ -47,7 +55,8 @@ export function sameSecret(a: string | null | undefined, b: string | null | unde
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-export const validAnswer = (answer: string, sig: unknown) => typeof sig === "string" && sameSecret(sig, signAnswer(answer));
+export const validAnswer = (question: string, answer: string, sig: unknown) =>
+  typeof sig === "string" && sameSecret(sig, signAnswer(question, answer));
 
 /** A word that only exists in the system prompt: if it shows up in an answer, the prompt is leaking. */
 export const avatarCanary = () => `qv-${createHash("sha256").update(`canary:${secret()}`).digest("hex").slice(0, 12)}`;
@@ -122,6 +131,23 @@ ${text}
 </knowledge>`;
 }
 
+/**
+ * The hosts the avatar may link to: every https host the public site links to (LinkedIn, GitHub,
+ * project sites). An answer that points anywhere else shows the link text without the link, so an
+ * injected prompt cannot turn the avatar into a phishing link. The private notes are left out on
+ * purpose: this list is sent to the browser.
+ */
+export async function avatarLinkHosts() {
+  const site = await llmsText({ full: true });
+  const hosts = new Set<string>();
+  for (const [url] of site.matchAll(/https:\/\/[^\s)<>"'\]]+/g)) {
+    try {
+      hosts.add(new URL(url).hostname.toLowerCase().replace(/^www\./, ""));
+    } catch {}
+  }
+  return [...hosts].sort();
+}
+
 const today = () => new Date().toISOString().slice(0, 10);
 
 export const AVATAR_COOKIE = "avatar_v";
@@ -155,6 +181,34 @@ export function network(ip: string) {
   return full.slice(0, 4).map((h) => h.toLowerCase().replace(/^0+(?=.)/, "")).join(":") + "::/64";
 }
 
+/** Cloudflare's edge ranges, from https://www.cloudflare.com/ips (checked 2026-12-03). */
+const CLOUDFLARE = (() => {
+  const list = new BlockList();
+  const v4 = ["173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22", "141.101.64.0/18", "108.162.192.0/18", "190.93.240.0/20", "188.114.96.0/20", "197.234.240.0/22", "198.41.128.0/17", "162.158.0.0/15", "104.16.0.0/13", "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22"];
+  const v6 = ["2400:cb00::/32", "2606:4700::/32", "2803:f800::/32", "2405:b500::/32", "2405:8100::/32", "2a06:98c0::/29", "2c0f:f248::/32"];
+  for (const r of v4) list.addSubnet(r.split("/")[0], Number(r.split("/")[1]), "ipv4");
+  for (const r of v6) list.addSubnet(r.split("/")[0], Number(r.split("/")[1]), "ipv6");
+  return list;
+})();
+
+const fromCloudflare = (ip: string) => {
+  const kind = isIP(ip);
+  return kind !== 0 && CLOUDFLARE.check(ip, kind === 4 ? "ipv4" : "ipv6");
+};
+
+/**
+ * The visitor's address. The site sits behind Cloudflare, so the address Vercel sees is
+ * Cloudflare's edge, and the visitor's is in CF-Connecting-IP. That header is trusted only when the
+ * request really came from a Cloudflare address: anyone who calls the Vercel origin directly could
+ * write it themselves.
+ */
+export function clientIp(h: Headers) {
+  const edge = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+  const visitor = h.get("cf-connecting-ip")?.trim() ?? "";
+  if (visitor && isIP(visitor) && fromCloudflare(edge)) return visitor;
+  return edge || "unknown";
+}
+
 /** One-way hash salted per day, so the table never stores an address or a cookie id. */
 const hashKey = (kind: string, value: string, day: string) =>
   createHash("sha256").update(`${secret()}:${kind}:${day}:${value}`).digest("hex").slice(0, 32);
@@ -166,6 +220,12 @@ async function bump(key: string, day: string) {
     .onConflictDoUpdate({ target: schema.avatarUsage.key, set: { count: sql`${schema.avatarUsage.count} + 1` } })
     .returning({ count: schema.avatarUsage.count });
   return row.count;
+}
+
+/** Counts one new visitor cookie against the network; false once the network has had its share today. */
+export async function takeNewVisitor(ip: string) {
+  const day = today();
+  return (await bump(`c:${hashKey("net", network(ip), day)}`, day)) <= AVATAR_LIMITS.newVisitors;
 }
 
 /**
