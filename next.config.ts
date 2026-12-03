@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const dev = process.env.NODE_ENV !== "production";
 
+const REPORT_PATH = "/api/csp-report";
+const site = (process.env.SITE_URL ?? "").replace(/\/+$/, "");
+
 /**
  * Content Security Policy. `frame-ancestors 'none'` is the clickjacking fix: no other site may
  * put these pages in a frame. Scripts and styles keep 'unsafe-inline' because Next's hydration
@@ -26,6 +29,9 @@ const csp = [
   // Admin sign-in redirects through Google's OAuth screen.
   "form-action 'self' https://accounts.google.com",
   ...(dev ? [] : ["upgrade-insecure-requests"]),
+  // Violations are sent to /api/csp-report and show up in the Vercel logs.
+  `report-uri ${REPORT_PATH}`,
+  "report-to csp",
 ].join("; ");
 
 const securityHeaders = [
@@ -36,6 +42,9 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  // Two years, subdomains included: every subdomain of the site must serve HTTPS.
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+  { key: "Reporting-Endpoints", value: `csp="${site}${REPORT_PATH}"` },
 ];
 
 const nextConfig: NextConfig = {

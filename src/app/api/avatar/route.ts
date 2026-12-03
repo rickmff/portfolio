@@ -10,11 +10,13 @@ import {
   avatarCanary,
   avatarEnabled,
   avatarSystem,
+  clientIp,
   newVisitor,
   readVisitor,
   sameSecret,
   signAnswer,
   takeAvatarQuota,
+  takeNewVisitor,
   validAnswer,
 } from "@/lib/avatar";
 import { getLocale } from "@/lib/i18n/server";
@@ -56,16 +58,23 @@ const clean = (s: string, max: number) => s.replace(CONTROL, "").trim().slice(0,
  * Keeps the visitor's messages and only the answers this server signed, newest turns last, so
  * the history always alternates and ends on the visitor's question.
  */
-function parse(body: unknown): Anthropic.MessageParam[] | null {
+function parse(body: unknown): { messages: Anthropic.MessageParam[]; question: string } | null {
   const list = (body as { messages?: unknown } | null)?.messages;
   if (!Array.isArray(list) || list.length > AVATAR_LIMITS.turns * 4) return null;
   const turns: Turn[] = [];
+  let question = "";
   for (const m of list as Incoming[]) {
     if (!m || typeof m.content !== "string") continue;
     if (m.role === "user") {
       const content = clean(m.content, AVATAR_LIMITS.messageChars);
       if (content) turns.push({ role: "user", content });
-    } else if (m.role === "assistant" && m.content.length <= AVATAR_LIMITS.answerChars && validAnswer(m.content, m.sig)) {
+      if (content) question = content;
+    } else if (
+      m.role === "assistant" &&
+      turns[turns.length - 1]?.role === "user" &&
+      m.content.length <= AVATAR_LIMITS.answerChars &&
+      validAnswer(question, m.content, m.sig)
+    ) {
       turns.push({ role: "assistant", content: m.content });
     }
   }
@@ -79,7 +88,7 @@ function parse(body: unknown): Anthropic.MessageParam[] | null {
   const recent = merged.slice(-(AVATAR_LIMITS.turns * 2 - 1));
   if (recent[0]?.role === "assistant") recent.shift();
   if (!recent.length || recent[recent.length - 1].role !== "user") return null;
-  return [...recent, { role: "system", content: AVATAR_REMINDER }];
+  return { messages: [...recent, { role: "system", content: AVATAR_REMINDER }], question };
 }
 
 const text = (body: string, status = 200) =>
@@ -110,7 +119,8 @@ function fromSite(h: Headers) {
 export async function POST(req: Request) {
   if (!avatarEnabled()) return text("Not found", 404);
   const h = await headers();
-  const evalRun = sameSecret(h.get("x-avatar-eval"), process.env.CONTENT_API_TOKEN);
+  const evalToken = process.env.AVATAR_EVAL_TOKEN ?? "";
+  const evalRun = evalToken.length >= 32 && sameSecret(h.get("x-avatar-eval"), evalToken);
   if (!evalRun && !fromSite(h)) return text("Forbidden", 403);
   if (!(h.get("content-type") ?? "").startsWith("application/json")) return text("Unsupported media type", 415);
   if (Number(h.get("content-length") ?? 0) > AVATAR_LIMITS.bodyBytes) return text("Payload too large", 413);
@@ -121,8 +131,9 @@ export async function POST(req: Request) {
   try {
     body = JSON.parse(raw);
   } catch {}
-  const messages = parse(body);
-  if (!messages) return text("Bad request", 400);
+  const parsed = parse(body);
+  if (!parsed) return text("Bad request", 400);
+  const { messages, question } = parsed;
 
   const locale = await getLocale();
   const say = SAY[locale];
@@ -134,14 +145,15 @@ export async function POST(req: Request) {
     }
   }
 
+  const ip = clientIp(h);
   const jar = await cookies();
   let visitor = readVisitor(jar.get(AVATAR_COOKIE)?.value);
   if (!visitor) {
+    if (!evalRun && !(await takeNewVisitor(ip))) return text(say.visitor, 429);
     const fresh = newVisitor();
     visitor = fresh.id;
     jar.set(AVATAR_COOKIE, fresh.cookie, { httpOnly: true, secure: true, sameSite: "strict", path: "/api/avatar", maxAge: 60 * 60 * 24 * 30 });
   }
-  const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   const quota = evalRun ? "ok" : await takeAvatarQuota(ip, visitor);
   if (quota !== "ok") return text(say[quota], 429);
 
@@ -185,7 +197,7 @@ export async function POST(req: Request) {
           answer = say.blocked;
           send(REPLACE + answer);
         }
-        if (answer.length <= AVATAR_LIMITS.answerChars) send(SIGNATURE + signAnswer(answer));
+        if (answer.length <= AVATAR_LIMITS.answerChars) send(SIGNATURE + signAnswer(question, answer));
       } catch (error) {
         console.error("avatar", error instanceof Anthropic.APIError ? `${error.status} ${error.message}` : "stream failed");
         if (!answer) send(say.error);

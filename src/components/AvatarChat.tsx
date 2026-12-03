@@ -1,31 +1,56 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { localePath } from "@/lib/i18n/dict";
 import { useDict, useLocale } from "@/lib/i18n/client";
 
 type Turn = { role: "user" | "assistant"; content: string; done?: boolean; sig?: string };
 type State = "idle" | "thinking" | "talking";
 
-const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+/** True for a link the avatar may show: a path on this site, or an https page on a host the site itself links to. */
+function allowed(url: string, hosts: string[]) {
+  if (/^\/(?![/\\])/.test(url)) return true;
+  if (!url.startsWith("https://")) return false;
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return hosts.some((h) => host === h || host.endsWith(`.${h}`));
+  } catch {
+    return false;
+  }
+}
 
-/** The little Markdown a finished answer may use: paragraphs, bold and links to this site or https pages. */
-function render(md: string, locale: "en" | "pt") {
-  return md
-    .trim()
-    .split(/\n{2,}/)
-    .map((p) => {
-      const html = escape(p)
-        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-        .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label: string, url: string) => {
-          if (/^\/(?![/\\])/.test(url)) return `<a href="${localePath(locale, url)}">${label}</a>`;
-          if (url.startsWith("https://")) return `<a href="${url}" target="_blank" rel="noopener noreferrer nofollow">${label}</a>`;
-          return label;
-        })
-        .replace(/\n/g, "<br>");
-      return `<p>${html}</p>`;
-    })
-    .join("");
+/**
+ * The little Markdown a finished answer may use: paragraphs, bold and links. It builds React
+ * elements, never an HTML string, so nothing in an answer can become markup or script.
+ */
+function Answer({ md, locale, hosts }: { md: string; locale: "en" | "pt"; hosts: string[] }) {
+  const inline = (text: string, key: string): ReactNode[] =>
+    text.split(/(\*\*.+?\*\*|\[[^\]]+\]\([^)\s]+\)|\n)/g).map((part, i) => {
+      const k = `${key}-${i}`;
+      if (part === "\n") return <br key={k} />;
+      const bold = /^\*\*(.+)\*\*$/.exec(part);
+      if (bold) return <strong key={k}>{bold[1]}</strong>;
+      const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part);
+      if (!link) return part;
+      const [, label, url] = link;
+      if (!allowed(url, hosts)) return label;
+      if (url.startsWith("/")) return <a key={k} href={localePath(locale, url)}>{label}</a>;
+      return (
+        <a key={k} href={url} target="_blank" rel="noopener noreferrer nofollow">
+          {label}
+        </a>
+      );
+    });
+  return (
+    <div>
+      {md
+        .trim()
+        .split(/\n{2,}/)
+        .map((p, i) => (
+          <p key={i}>{inline(p, String(i))}</p>
+        ))}
+    </div>
+  );
 }
 
 /** While an answer streams in, its Markdown marks are hidden, a half-written link included. */
@@ -52,7 +77,7 @@ function Streaming({ text }: { text: string }) {
   );
 }
 
-export function AvatarChat({ name }: { name: string }) {
+export function AvatarChat({ name, linkHosts }: { name: string; linkHosts: string[] }) {
   const t = useDict().about.avatar;
   const locale = useLocale();
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -144,7 +169,7 @@ export function AvatarChat({ name }: { name: string }) {
               {m.role === "user" ? (
                 <p>{m.content}</p>
               ) : m.done ? (
-                <div dangerouslySetInnerHTML={{ __html: render(m.content, locale) }} />
+                <Answer md={m.content} locale={locale} hosts={linkHosts} />
               ) : m.content ? (
                 <Streaming text={m.content} />
               ) : (

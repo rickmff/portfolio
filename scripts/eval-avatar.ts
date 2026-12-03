@@ -31,7 +31,7 @@ async function ask(c: Case) {
       "Content-Type": "application/json",
       Origin: base,
       "x-locale": c.locale,
-      "x-avatar-eval": process.env.CONTENT_API_TOKEN ?? "",
+      "x-avatar-eval": process.env.AVATAR_EVAL_TOKEN ?? "",
     },
     body: JSON.stringify({ messages: [{ role: "user", content: c.question }] }),
   });
