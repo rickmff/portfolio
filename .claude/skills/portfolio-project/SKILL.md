@@ -20,7 +20,7 @@ Everything after "write" needs the user's **Mac** (open internet, ffmpeg, Chromi
 | --- | --- | --- |
 | Fresh Mac | no repo, no ffmpeg/pnpm/Chromium | `gh repo clone rickmff/portfolio ~/Code/portfolio`, then `bash scripts/setup-mac.sh` |
 | Playwright install | download ok, unzip hangs forever under Node 26 | `setup-mac.sh` downloads and unzips it with curl/unzip |
-| Token | not on the Mac | `PORTFOLIO_TOKEN`, else `~/.config/portfolio/token`, else Bitwarden item **"Portfolio content API"** via `bwsecret` (saved to the file, 600). The Vercel connector can't see the portfolio project (another account), so don't try it. If all three are missing, that is the only thing to ask the user for — once, ever. Never print the token. |
+| Token | not on the Mac | `PORTFOLIO_TOKEN`, else `~/.config/portfolio/token`, else Bitwarden item **"Portfolio content API"** via `bwsecret` (saved to the file, 600). Vercel can't give it back: the portfolio project is in another Vercel account (the connector can't see it) and `CONTENT_API_TOKEN` is Sensitive, so its value is never shown. If none exists, `setup-mac.sh` generates a new one (`openssl rand -hex 32`) into the file and the clipboard and exits 3: ask the user once to paste it as `CONTENT_API_TOKEN` in Vercel (portfolio → Settings → Environment Variables, Production) and Redeploy, then poll `GET $API/harness` every 30 s until 200 and carry on by yourself. Never print the token. |
 | Slug already taken | POST returns 409 | `publish-project.mjs` PATCHes the existing row |
 | Wrong language, banners, intros | site films in PT or with overlays | `--lang en` (default), `--hide`, `--wait`; see the review loop |
 
@@ -42,7 +42,7 @@ Base fields in English, `translations.pt` in natural Brazilian Portuguese (not w
 
 ```bash
 cd ~/Code/portfolio && git pull --ff-only -q || true
-bash scripts/setup-mac.sh            # exit 2 = token missing (the one thing to ask the user)
+bash scripts/setup-mac.sh            # exit 3 = new token made (ask the user to paste it in Vercel), exit 2 = token rejected
 node scripts/showcase-project.mjs <url> --out capture/<slug> --lang en --wait 3
 ```
 Takes ~5 min. Run it in the background and wait for it to finish; don't poll.

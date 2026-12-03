@@ -45,8 +45,18 @@ if [ -z "${PORTFOLIO_TOKEN:-}" ] && [ ! -s "$TOKEN_FILE" ] && command -v bwsecre
 fi
 TOKEN="${PORTFOLIO_TOKEN:-$( [ -s "$TOKEN_FILE" ] && cat "$TOKEN_FILE" || true)}"
 if [ -z "$TOKEN" ]; then
-  todo "content API token missing: put CONTENT_API_TOKEN in $TOKEN_FILE (chmod 600) or in Bitwarden as \"Portfolio content API\""
-  exit 2
+  # Nowhere to read it from (Vercel keeps CONTENT_API_TOKEN as Sensitive, so its value can't be read
+  # back): make a new one, keep it here, and put it on the clipboard for the user to paste into Vercel.
+  mkdir -p "$(dirname "$TOKEN_FILE")"
+  (umask 077; openssl rand -hex 32 | tr -d '\n' >"$TOKEN_FILE")
+  chmod 600 "$TOKEN_FILE"
+  pbcopy <"$TOKEN_FILE" 2>/dev/null || true
+  todo "new content API token created in $TOKEN_FILE and copied to the clipboard: paste it as CONTENT_API_TOKEN in Vercel (portfolio → Settings → Environment Variables, Production), then Redeploy"
+  exit 3
 fi
 code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" https://rickmff.com/api/content/harness)
-[ "$code" = 200 ] && ok "content API token" || { todo "content API token rejected ($code)"; exit 2; }
+if [ "$code" = 200 ]; then ok "content API token"; else
+  pbcopy <<<"$TOKEN" 2>/dev/null || true
+  todo "content API token rejected ($code). It is on the clipboard: paste it as CONTENT_API_TOKEN in Vercel (Production), then Redeploy"
+  exit 2
+fi
