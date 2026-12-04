@@ -18,7 +18,7 @@
     "vercel-build": "node scripts/migrate.mjs && tsx scripts/seed.ts && next build",
     "migrate:turso": "tsx scripts/migrate-pg-to-turso.ts",
     "check:editor": "tsx scripts/check-editor-roundtrip.ts",
-    "eval:avatar": "tsx --env-file-if-exists=.env.local scripts/eval-avatar.ts"
+    "eval:avatar": "tsx --env-file-if-exists=.env.local scripts/eval-avatar.mts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
