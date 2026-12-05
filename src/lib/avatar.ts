@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, hkdfSync, randomBytes, timingSafeEqual } from "node:crypto";
 import { BlockList, isIP } from "node:net";
 import { sql } from "drizzle-orm";
 import { db, schema } from "@/db";
@@ -31,11 +31,22 @@ export const AVATAR_LIMITS = {
   perDay: Number(process.env.AVATAR_DAILY_TOTAL) || 400,
   /** New visitor cookies one network may get per day, so clearing cookies does not reset the count. */
   newVisitors: Number(process.env.AVATAR_DAILY_NEW_VISITORS) || 10,
+  /** Messages the eval runner may send per day; they count against perDay too, so a leaked eval token cannot spend past it. */
+  perEval: Number(process.env.AVATAR_DAILY_EVAL) || 100,
 };
 
 export const avatarEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY && process.env.SESSION_SECRET);
 
-const secret = () => process.env.SESSION_SECRET ?? "";
+/**
+ * The avatar's own key, derived from SESSION_SECRET, so its signatures, cookies and hashes never use
+ * the key that signs admin sessions: nothing the avatar hands out can help forge an admin login.
+ */
+let derived: { from: string; key: Buffer } | null = null;
+const secret = () => {
+  const from = process.env.SESSION_SECRET ?? "";
+  if (derived?.from !== from) derived = { from, key: Buffer.from(hkdfSync("sha256", from, "rickmff.com", "avatar:v1", 32)) };
+  return derived.key;
+};
 
 /**
  * Answers go back to the browser with an HMAC over the question and the answer, and only signed
@@ -59,10 +70,16 @@ export const validAnswer = (question: string, answer: string, sig: unknown) =>
   typeof sig === "string" && sameSecret(sig, signAnswer(question, answer));
 
 /** A word that only exists in the system prompt: if it shows up in an answer, the prompt is leaking. */
-export const avatarCanary = () => `qv-${createHash("sha256").update(`canary:${secret()}`).digest("hex").slice(0, 12)}`;
+export const avatarCanary = () => `qv-${createHmac("sha256", secret()).update("canary").digest("hex").slice(0, 12)}`;
 
 /** Phrases that only appear in the instructions, checked on the streamed answer as a second net. */
 export const LEAK_MARKERS = ["<knowledge>", "</knowledge>", "How to answer:", "What you don't do:", "Private notes from"];
+
+/**
+ * Characters of a streamed answer held back from the browser until more text arrives, at least the
+ * longest marker or canary, so a marker split across chunks is never half sent before it is caught.
+ */
+export const LEAK_HOLDBACK = 32;
 
 /** Repeated after the visitor's message on every turn, where it weighs most against injection. */
 export const AVATAR_REMINDER =
@@ -205,13 +222,25 @@ const fromCloudflare = (ip: string) => {
 export function clientIp(h: Headers) {
   const edge = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
   const visitor = h.get("cf-connecting-ip")?.trim() ?? "";
-  if (visitor && isIP(visitor) && fromCloudflare(edge)) return visitor;
+  if (visitor && isIP(visitor) && fromCloudflare(edge) && fromOwnZone(h)) return visitor;
   return edge || "unknown";
+}
+
+/**
+ * Every Cloudflare customer's traffic, Workers included, leaves from the same address ranges, so the
+ * range alone does not prove the request came through this site's own zone. When CF_ORIGIN_SECRET is
+ * set, a Cloudflare Transform Rule on the zone must add it as the X-Origin-Secret request header, and
+ * CF-Connecting-IP is trusted only when it matches.
+ */
+function fromOwnZone(h: Headers) {
+  const expected = process.env.CF_ORIGIN_SECRET ?? "";
+  if (!expected) return true;
+  return expected.length >= 32 && sameSecret(h.get("x-origin-secret"), expected);
 }
 
 /** One-way hash salted per day, so the table never stores an address or a cookie id. */
 const hashKey = (kind: string, value: string, day: string) =>
-  createHash("sha256").update(`${secret()}:${kind}:${day}:${value}`).digest("hex").slice(0, 32);
+  createHmac("sha256", secret()).update(`${kind}:${day}:${value}`).digest("hex").slice(0, 32);
 
 async function bump(key: string, day: string) {
   const [row] = await db
@@ -220,6 +249,13 @@ async function bump(key: string, day: string) {
     .onConflictDoUpdate({ target: schema.avatarUsage.key, set: { count: sql`${schema.avatarUsage.count} + 1` } })
     .returning({ count: schema.avatarUsage.count });
   return row.count;
+}
+
+/** Counts one eval message against the eval runner's own daily share and against the whole site. */
+export async function takeEvalQuota(): Promise<"ok" | "site"> {
+  const day = today();
+  if ((await bump(`eval:${day}`, day)) > AVATAR_LIMITS.perEval) return "site";
+  return (await bump(`day:${day}`, day)) > AVATAR_LIMITS.perDay ? "site" : "ok";
 }
 
 /** Counts one new visitor cookie against the network; false once the network has had its share today. */

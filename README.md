@@ -77,7 +77,8 @@ Without Turso variables, the app uses a local SQLite file (`./data/portfolio.db`
 | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | Production | Turso database. Empty means local SQLite. |
 | `BLOB_READ_WRITE_TOKEN` | No | Uploads to Vercel Blob instead of disk. |
 | `CONTENT_API_TOKEN` | No | Enables the content API (32+ chars). |
-| `AVATAR_EVAL_TOKEN` | No | Lets `pnpm eval:avatar` skip the avatar's limits (32+ chars). |
+| `AVATAR_EVAL_TOKEN` | No | Lets `pnpm eval:avatar` skip the avatar's per-visitor limits (32+ chars). Its calls still count against the site's daily total, with their own cap of 100 a day (`AVATAR_DAILY_EVAL`). |
+| `CF_ORIGIN_SECRET` | No | Secret (32+ chars) that a Cloudflare Transform Rule sends as `X-Origin-Secret`; when set, `CF-Connecting-IP` is trusted only with it. |
 | `GOOGLE_BOOKS_API_KEY` | No | Book previews. |
 | `GITHUB_TOKEN` | No | Contribution graph on the home page. |
 | `DATABASE_URL` | No | Local database file. Default `file:./data/portfolio.db` |
@@ -108,7 +109,10 @@ limit in the Anthropic console as the final ceiling. A browser is a signed HttpO
 reload, a new tab or a new IP keeps the count, and clearing cookies still leaves the network's. A
 network gets at most 10 new browser cookies a day (`AVATAR_DAILY_NEW_VISITORS`). The site sits behind
 Cloudflare, so the visitor's address comes from `CF-Connecting-IP`, trusted only when the request
-arrives from a Cloudflare address (`clientIp()` in `src/lib/avatar.ts`).
+arrives from a Cloudflare address (`clientIp()` in `src/lib/avatar.ts`). Every Cloudflare customer shares
+those addresses, so set `CF_ORIGIN_SECRET` and add a Transform Rule on the zone (Rules → Transform Rules →
+Modify Request Header → Set static `X-Origin-Secret` to the same value, for all requests): then the header
+is trusted only on requests that came through this zone.
 
 Security: only a browser on the site's own pages may call `/api/avatar`: Origin, the Sec-Fetch
 headers and a browser user agent are required, known crawlers, agents and HTTP libraries are refused,
@@ -116,13 +120,14 @@ and Vercel BotID (`src/instrumentation-client.ts`, `checkBotId()` in the route) 
 scripted browsers. Turn on BotID Deep Analysis in Vercel → Firewall → Rules for the stronger check.
 Each browser and network get at most 5 messages a minute, 500 characters a message, 16 KB a request
 and 8 turns of history.
-Answers are signed with `SESSION_SECRET` over the question and the answer, and only signed answers are
+Answers are signed with a key derived from `SESSION_SECRET` (HKDF, never the admin session key itself) over the question and the answer, and only signed answers are
 accepted back as history, so a visitor can't forge earlier turns or move an answer to another question.
 Answers are rendered as React elements, never as HTML, and links show only for paths of this site and
 https hosts the public site itself links to. The visitor's message is followed by a system reminder on every
 turn, and an answer that contains the prompt's canary word or its section markers is cut off and
-replaced. The private notes never leave the server.
-
+replaced. The last 32 characters of a streaming answer are held back until more text arrives, so no part
+of a marker reaches the browser before it is caught. Treat the private notes as public anyway: the
+checks catch copies, not paraphrases or translations. 
 `evals/avatar.json` holds the questions visitors are likely to ask, with what each answer must and
 must not say. `pnpm eval:avatar --url https://rickmff.com` asks each one, grades it with Claude and
 writes a report to `evals/runs/`. It needs `ANTHROPIC_API_KEY` locally and `AVATAR_EVAL_TOKEN` (32+

@@ -6,6 +6,7 @@ import {
   AVATAR_LIMITS,
   AVATAR_MODEL,
   AVATAR_REMINDER,
+  LEAK_HOLDBACK,
   LEAK_MARKERS,
   avatarCanary,
   avatarEnabled,
@@ -16,6 +17,7 @@ import {
   sameSecret,
   signAnswer,
   takeAvatarQuota,
+  takeEvalQuota,
   takeNewVisitor,
   validAnswer,
 } from "@/lib/avatar";
@@ -154,7 +156,7 @@ export async function POST(req: Request) {
     visitor = fresh.id;
     jar.set(AVATAR_COOKIE, fresh.cookie, { httpOnly: true, secure: true, sameSite: "strict", path: "/api/avatar", maxAge: 60 * 60 * 24 * 30 });
   }
-  const quota = evalRun ? "ok" : await takeAvatarQuota(ip, visitor);
+  const quota = evalRun ? await takeEvalQuota() : await takeAvatarQuota(ip, visitor);
   if (quota !== "ok") return text(say[quota], 429);
 
   const client = new Anthropic({ maxRetries: 1, timeout: 45_000 });
@@ -173,20 +175,29 @@ export async function POST(req: Request) {
     async start(controller) {
       const send = (s: string) => controller.enqueue(encoder.encode(s));
       let answer = "";
+      let sent = 0;
       try {
         for await (const event of stream) {
           if (event.type !== "content_block_delta" || event.delta.type !== "text_delta") continue;
-          const chunk = event.delta.text.replace(/[\u0000\u0001]/g, "");
-          answer += chunk;
+          answer += event.delta.text.replace(/[\u0000\u0001]/g, "");
           const lower = answer.toLowerCase();
           if (lower.includes(canary) || LEAK_MARKERS.some((m) => lower.includes(m.toLowerCase()))) {
             stream.abort();
             console.warn("avatar: blocked a leaking answer");
             answer = say.blocked;
             send(REPLACE + answer);
+            sent = answer.length;
             break;
           }
-          send(chunk);
+          const safe = answer.length - LEAK_HOLDBACK;
+          if (safe > sent) {
+            send(answer.slice(sent, safe));
+            sent = safe;
+          }
+        }
+        if (answer !== say.blocked && answer.length > sent) {
+          send(answer.slice(sent));
+          sent = answer.length;
         }
         if (!answer) {
           answer = say.error;
@@ -201,6 +212,7 @@ export async function POST(req: Request) {
       } catch (error) {
         console.error("avatar", error instanceof Anthropic.APIError ? `${error.status} ${error.message}` : "stream failed");
         if (!answer) send(say.error);
+        else if (answer.length > sent) send(answer.slice(sent));
       } finally {
         controller.close();
       }
