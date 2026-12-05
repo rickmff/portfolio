@@ -24,6 +24,13 @@ const COPY = {
     amount: "Amount",
     change: "vs last month",
     rows: ["Rent", "Groceries", "Software", "Electricity", "Gym", "Internet"],
+    sentence: ["In ", "2011", " I ran ", "111", " km in ", "11", " days."],
+    inlineCaption: "In a sentence, tabular 1s leave gaps. Proportional reads better here.",
+    mono: "Monospace",
+    font: "Font",
+    plan: "Pro plan",
+    perMonth: "/month",
+    monoCaption: "Same price. Mono fixes the widths but changes the whole voice.",
   },
   pt: {
     proportional: "Proporcional",
@@ -42,6 +49,13 @@ const COPY = {
     amount: "Valor",
     change: "vs mês passado",
     rows: ["Aluguel", "Mercado", "Software", "Luz", "Academia", "Internet"],
+    sentence: ["Em ", "2011", " corri ", "111", " km em ", "11", " dias."],
+    inlineCaption: "Em frase, o 1 tabular deixa buraco. Aqui o proporcional lê melhor.",
+    mono: "Monoespaçada",
+    font: "Fonte",
+    plan: "Plano Pro",
+    perMonth: "/mês",
+    monoCaption: "Mesmo preço. A mono acerta as larguras, mas muda a cara de tudo.",
   },
 } as const;
 
@@ -219,6 +233,63 @@ export function TabularTable() {
         </tbody>
       </table>
       <figcaption>{c.tableCaption}</figcaption>
+    </figure>
+  );
+}
+
+export function TabularInline() {
+  const c = useCopy();
+  const [figures, setFigures] = useState<Figures>("tabular");
+  return (
+    <figure className="demo-box">
+      <div className="demo-bar">
+        <Switch
+          label={c.figures}
+          value={figures}
+          onChange={setFigures}
+          options={FIGURES.map((f) => ({ id: f, label: c[f] }))}
+        />
+      </div>
+      <p className={`demo-sentence is-${figures}`}>
+        {c.sentence.map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part))}
+      </p>
+      <figcaption>{c.inlineCaption}</figcaption>
+    </figure>
+  );
+}
+
+export function TabularMono() {
+  const c = useCopy();
+  const t = useDict();
+  const [font, setFont] = useState<"tabular" | "mono">("tabular");
+  const [cents, setCents] = useState(124000);
+  useEffect(() => {
+    if (reducedMotion()) return;
+    const id = setInterval(() => setCents((v) => 100000 + ((v * 7 + 1311) % 90000)), 900);
+    return () => clearInterval(id);
+  }, []);
+  const money = new Intl.NumberFormat(t.intl, { style: "currency", currency: "EUR" });
+  return (
+    <figure className="demo-box">
+      <div className="demo-bar">
+        <Switch
+          label={c.font}
+          value={font}
+          onChange={setFont}
+          options={[
+            { id: "tabular", label: c.tabular },
+            { id: "mono", label: c.mono },
+          ]}
+        />
+      </div>
+      <div className="demo-card">
+        <span className="demo-card-title">{c.plan}</span>
+        <span className={`demo-card-price is-tabular${font === "mono" ? " is-mono" : ""}`}>
+          {money.format(cents / 100)}
+          <small>{c.perMonth}</small>
+        </span>
+      </div>
+      <figcaption>{c.monoCaption}</figcaption>
     </figure>
   );
 }
