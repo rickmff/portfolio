@@ -3296,6 +3296,9 @@ button.book-read {
 .prose figure.code.is-prompt .code-copy {
   position: static;
   opacity: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-family: inherit;
   font-size: 14px;
   color: var(--bg);
@@ -3306,4 +3309,17 @@ button.book-read {
 .prose figure.code.is-prompt .code-copy:hover {
   color: var(--bg);
   background: color-mix(in srgb, var(--ink) 85%, var(--bg));
+}
+.code-copy-icon {
+  display: inline-flex;
+  background: none;
+}
+.code-copy.is-done .code-copy-icon svg {
+  animation: copy-pop 0.3s var(--ease);
+}
+@keyframes copy-pop {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
 }
