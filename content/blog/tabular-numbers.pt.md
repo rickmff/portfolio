@@ -4,8 +4,6 @@ Olha esse cronômetro. Mesma fonte, mesmo tamanho. Só um treme.
 tabular-timer
 ```
 
-A culpa é dos algarismos proporcionais. O conserto é uma linha de CSS. A ideia veio [deste texto do Gustavo Fior](https://craft.gustavofior.com/tabular-numbers).
-
 ## Cada algarismo tem sua largura
 
 Por padrão, o 1 é magrinho e o 0 é largo. Com algarismos tabulares, todos ganham a mesma caixa.
@@ -96,3 +94,5 @@ tabular-nums only works if the font has the OpenType tnum feature.
 ## 5. Report
 One line per file and element changed, what you skipped and why, and any font without tnum. Then say where to see it: a page with a running timer, counter or numeric table.
 ```
+
+<p class="post-credit">Inspirado em <a href="https://craft.gustavofior.com/tabular-numbers">Tabular Numbers</a>, de Gustavo Fior.</p>

@@ -3323,3 +3323,35 @@ button.book-read {
     opacity: 0;
   }
 }
+.demo-time {
+  display: inline-flex;
+  overflow: hidden;
+}
+.demo-roll {
+  display: inline-block;
+  animation: demo-roll 0.45s var(--ease) both;
+}
+@keyframes demo-roll {
+  from {
+    opacity: 0;
+    translate: 0 0.35em;
+    filter: blur(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-roll {
+    animation: none;
+  }
+}
+.demo-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+.prose .post-credit {
+  margin-top: 2.4em;
+  font-size: 13px;
+  color: var(--muted);
+}

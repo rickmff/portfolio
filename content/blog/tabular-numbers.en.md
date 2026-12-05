@@ -4,8 +4,6 @@ Look at this timer. Same font, same size. Only one of them shakes.
 tabular-timer
 ```
 
-Blame proportional digits. The fix is one line of CSS. The idea came from [this piece by Gustavo Fior](https://craft.gustavofior.com/tabular-numbers).
-
 ## Every digit has its own width
 
 By default, the 1 is skinny and the 0 is wide. With tabular digits, they all get the same box.
@@ -96,3 +94,5 @@ tabular-nums only works if the font has the OpenType tnum feature.
 ## 5. Report
 One line per file and element changed, what you skipped and why, and any font without tnum. Then say where to see it: a page with a running timer, counter or numeric table.
 ```
+
+<p class="post-credit">Inspired by <a href="https://craft.gustavofior.com/tabular-numbers">Tabular Numbers</a>, by Gustavo Fior.</p>
