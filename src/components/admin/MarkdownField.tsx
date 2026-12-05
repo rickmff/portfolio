@@ -5,6 +5,7 @@ import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { uploadImage } from "@/app/admin/actions";
 import { fileSizeError } from "@/lib/upload-limits";
 import { renderMarkdown } from "@/lib/markdown";
+import { Prose } from "@/components/Prose";
 
 type Mode = "blocks" | "write" | "split" | "preview";
 
@@ -30,6 +31,7 @@ const CHEATSHEET: [string, string][] = [
   ["> quote", "Quote"],
   ["> [!NOTE]  [!TIP]  [!WARNING]", "Callout"],
   ["```ts … ```", "Code block (any language)"],
+  ["```demo\\ntabular-timer\\n```", "Interactive demo (type /demo in the editor)"],
   ["| a | b |\\n|---|---|", "Table"],
   ["text[^1]  …  [^1]: note", "Footnote"],
   ["---", "Divider"],
@@ -165,7 +167,7 @@ export function MarkdownField({
         {mode !== "write" && mode !== "blocks" ? (
           <div ref={preview} className="adm-preview" aria-label={`${label} preview`}>
             {value.trim() ? (
-              <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+              <Prose html={html} />
             ) : (
               <p className="adm-preview-empty">The rendered Markdown shows up here as you type.</p>
             )}

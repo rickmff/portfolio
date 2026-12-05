@@ -2,6 +2,7 @@
 
 import { NodeViewContent, NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
 import { useEffect, useRef, useState } from "react";
+import { Demo } from "@/components/demos/Demo";
 import { CALLOUTS, type CalloutType } from "./markdown";
 
 const CALLOUT_LOOK: Record<CalloutType, { icon: string; label: string }> = {
@@ -48,7 +49,7 @@ export function CalloutView({ node, updateAttributes, editor }: ReactNodeViewPro
   );
 }
 
-const LANGS = ["", "bash", "css", "diff", "go", "html", "java", "js", "json", "jsx", "md", "python", "rust", "sql", "ts", "tsx", "yaml"];
+const LANGS = ["", "bash", "css", "demo", "diff", "go", "html", "java", "js", "json", "jsx", "md", "python", "rust", "sql", "ts", "tsx", "yaml"];
 
 export function CodeBlockView({ node, updateAttributes }: ReactNodeViewProps) {
   const lang = node.attrs.language ?? "";
@@ -72,6 +73,11 @@ export function CodeBlockView({ node, updateAttributes }: ReactNodeViewProps) {
       <pre>
         <NodeViewContent<"code"> as="code" />
       </pre>
+      {lang === "demo" ? (
+        <div className="nb-demo" contentEditable={false}>
+          <Demo name={node.textContent.trim()} />
+        </div>
+      ) : null}
     </NodeViewWrapper>
   );
 }

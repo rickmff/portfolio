@@ -1,0 +1,24 @@
+/**
+ * The interactive blocks a post can embed. In Markdown a block is a fenced code block whose
+ * language is `demo` and whose first line is one of these ids:
+ *
+ * ```demo
+ * tabular-timer
+ * ```
+ *
+ * Kept free of React so the Markdown renderer and the editor's slash menu can read it.
+ */
+export const DEMOS = [
+  { id: "tabular-digits", title: "Digit widths", description: "Proportional vs tabular digits, side by side." },
+  { id: "tabular-timer", title: "Running timer", description: "A stopwatch that shows why changing numbers jitter." },
+  { id: "tabular-table", title: "Numeric table", description: "A table with figure and alignment switches." },
+] as const;
+
+export type DemoId = (typeof DEMOS)[number]["id"];
+
+export const isDemoId = (id: string): id is DemoId => DEMOS.some((d) => d.id === id);
+
+/** What the renderer leaves in the HTML where a demo goes; Prose swaps it for the component. */
+export const demoMarker = (id: string) => `<div class="demo" data-demo="${id}"></div>`;
+
+export const DEMO_MARKER = /<div class="demo" data-demo="([a-z0-9-]+)"><\/div>/g;
