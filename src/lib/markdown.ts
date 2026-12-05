@@ -4,6 +4,7 @@ import markedAlert from "marked-alert";
 import markedFootnote from "marked-footnote";
 import { gfmHeadingId } from "marked-gfm-heading-id";
 import { markedHighlight } from "marked-highlight";
+import { demoMarker } from "@/components/demos/registry";
 import { sanitizeHtml } from "./sanitize";
 
 // Kept in its own module so client components can slugify without pulling in marked and highlight.js.
@@ -53,6 +54,7 @@ const md = new Marked(
     emptyLangClass: "hljs",
     langPrefix: "hljs language-",
     highlight(code, lang) {
+      if (lang === "demo") return code;
       const language = hljs.getLanguage(lang) ? lang : "plaintext";
       return hljs.highlight(code, { language }).value;
     },
@@ -65,6 +67,11 @@ const md = new Marked(
       // Fenced code gets a small language label, like the mono eyebrows elsewhere on the site.
       code({ text, lang }) {
         const label = (lang ?? "").split(/\s/)[0];
+        // A ```demo block holds the id of an interactive block; Prose mounts the component there.
+        if (label === "demo") {
+          const id = text.trim().split(/\s/)[0]?.toLowerCase() ?? "";
+          return /^[a-z0-9-]+$/.test(id) ? `${demoMarker(id)}\n` : "";
+        }
         const cls = label ? `hljs language-${label}` : "hljs";
         return `<figure class="code">${label ? `<figcaption>${label}</figcaption>` : ""}<pre><code class="${cls}">${text}</code></pre></figure>\n`;
       },

@@ -2,6 +2,7 @@ import { Arrow } from "@/components/Arrow";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { JsonLd } from "@/components/JsonLd";
+import { Prose } from "@/components/Prose";
 import Link from "@/components/LocaleLink";
 import { notFound } from "next/navigation";
 import { getPost, getSettings } from "@/lib/data";
@@ -89,7 +90,7 @@ export default async function PostPage({ params }: Props) {
         </div>
       ) : null}
       <div className="wrap">
-        <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(post.body, await imageDims(post.body)) }} />
+        <Prose html={renderMarkdown(post.body, await imageDims(post.body))} />
         <aside className="prose post-author">
           <p className="eyebrow" style={{ margin: 0 }}>{t.blog.writtenBy}</p>
           <p style={{ margin: "8px 0 0" }}>

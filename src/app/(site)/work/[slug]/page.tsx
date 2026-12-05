@@ -1,5 +1,6 @@
 import { Arrow } from "@/components/Arrow";
 import { JsonLd } from "@/components/JsonLd";
+import { Prose } from "@/components/Prose";
 import { ProjectCover } from "@/components/ProjectCover";
 import { WorkGallery } from "@/components/WorkGallery";
 import type { Metadata } from "next";
@@ -92,7 +93,7 @@ export default async function ProjectPage({ params }: Props) {
           title={p.title}
           tint={p.tint}
         />
-        <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(p.body, await imageDims(p.body)) }} />
+        <Prose html={renderMarkdown(p.body, await imageDims(p.body))} />
       </div>
       {others.length ? (
         <section id="more-work" style={{ marginTop: 160 }}>

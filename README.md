@@ -39,7 +39,7 @@ Projects, books and writing, with a small backoffice to manage it all.
     <td width="50%" valign="top">
       <b>Also</b>
       <ul>
-        <li>Blog in English and Portuguese, with RSS.</li>
+        <li>Blog in English and Portuguese, with RSS and interactive demos inside posts.</li>
         <li>Content API at <code>/api/content</code> to publish from scripts.</li>
         <li>Sitemap, Open Graph images and <code>llms.txt</code>.</li>
         <li>An AI avatar on About that answers from the site's content (Claude, opt-in with <code>ANTHROPIC_API_KEY</code>).</li>
@@ -137,6 +137,21 @@ chars, the same value locally and in Vercel) to skip the limits. Without it the 
 
 Import the repo in Vercel, add the Turso integration and a Blob store, then set the variables above. The build runs `pnpm vercel-build`: migrate, seed, then `next build`. It fails on purpose when `TURSO_DATABASE_URL` is missing.
 
+## Interactive demos in posts
+
+A post can embed a live React component. In the editor, type `/demo` and pick one. In Markdown it is a
+fenced block whose language is `demo` and whose only line is the demo id:
+
+````md
+```demo
+tabular-timer
+```
+````
+
+The renderer turns it into a marker and `Prose` mounts the component there, with the site's fonts and
+styles. To add one, write the component in `src/components/demos/`, list its id in `registry.ts` and
+map it in `Demo.tsx`. An unknown id renders nothing, and `llms-full.txt` shows the raw block.
+
 ## Structure
 
 ```
@@ -144,6 +159,7 @@ src/app/(site)   public pages: home, work, books, quotes, blog, about
 src/app/admin    backoffice
 src/app/api      content API
 src/components   UI: 3D book, shelf, gallery, ...
+src/components/demos  interactive blocks for posts
 src/db           Drizzle schema and connection
 src/lib          data, auth, i18n, markdown, SEO
 drizzle/         SQL migrations

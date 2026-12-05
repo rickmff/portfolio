@@ -1,11 +1,12 @@
 import type { ChainedCommands, Editor } from "@tiptap/core";
+import { DEMOS } from "@/components/demos/registry";
 
 export type SlashItem = {
   id: string;
   title: string;
   description: string;
   icon: string;
-  group: "Basic blocks" | "Media" | "Advanced";
+  group: "Basic blocks" | "Media" | "Interactive" | "Advanced";
   keywords: string[];
   /** Markdown shortcut shown on the right, like Notion's menu. */
   hint?: string;
@@ -136,6 +137,18 @@ export const BLOCKS: SlashItem[] = [
       editor.view.dom.dispatchEvent(new CustomEvent(PICK_IMAGE));
     },
   },
+  ...DEMOS.map(
+    (d): SlashItem => ({
+      id: `demo-${d.id}`,
+      title: `Demo: ${d.title}`,
+      description: d.description,
+      icon: "◐",
+      group: "Interactive",
+      keywords: ["demo", "interactive", "interativo", d.id],
+      run: (c) =>
+        c.insertContent({ type: "codeBlock", attrs: { language: "demo" }, content: [{ type: "text", text: d.id }] }).run(),
+    }),
+  ),
   {
     id: "code",
     title: "Code",
