@@ -74,11 +74,7 @@ export default async function PostPage({ params }: Props) {
       />
       <header className="wrap page-title reveal">
         <p className="eyebrow" style={{ margin: 0 }}>
-          {t.blog.by}{" "}
-          <Link href="/about" rel="author" className="link-muted">
-            {settings.name}
-          </Link>{" "}
-          · {date.format(post.publishedAt!)} · {t.blog.minRead(minutes)}
+          {date.format(post.publishedAt!)} · {t.blog.minRead(minutes)}
         </p>
         <h1>{post.title}</h1>
       </header>
@@ -94,7 +90,7 @@ export default async function PostPage({ params }: Props) {
         <aside className="prose post-author">
           <p className="eyebrow" style={{ margin: 0 }}>{t.blog.writtenBy}</p>
           <p style={{ margin: "8px 0 0" }}>
-            <Link href="/about" rel="author">{settings.name}</Link> — {settings.bio}
+            <Link href="/about" rel="author">{settings.name}</Link>
           </p>
           <p className="post-author-links">
             {profiles(settings).map((u) => (
