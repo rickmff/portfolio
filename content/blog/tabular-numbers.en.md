@@ -52,6 +52,10 @@ In Tailwind it's the `tabular-nums` class, and it [works in every browser since 
 
 If nothing changes, your font has no tabular digits. Drop the file into [Wakamai Fondue](https://wakamaifondue.com) and look for `tnum`.
 
+## In Figma
+
+Select the text, open the type settings and, under **Details → Numbers**, set **Number spacing** to **Tabular**. Save it as a text style for prices, tables and counters.
+
 ```prompt
 ---
 name: tabular-numbers

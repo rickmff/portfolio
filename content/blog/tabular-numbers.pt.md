@@ -52,6 +52,10 @@ No Tailwind é a classe `tabular-nums`, e [funciona em todo navegador desde 2020
 
 Se nada mudar, sua fonte não tem tabulares. Jogue o arquivo no [Wakamai Fondue](https://wakamaifondue.com) e veja se aparece `tnum`.
 
+## No Figma
+
+Selecione o texto, abra as configurações de tipografia e, em **Details → Numbers**, troque **Number spacing** para **Tabular**. Salve num text style para usar em preços, tabelas e contadores.
+
 ```prompt
 ---
 name: tabular-numbers
