@@ -2797,10 +2797,16 @@ button.book-read {
   border-top: 1px solid var(--line);
   font-size: 14px;
 }
+.post-author-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+  margin: 8px 0 0;
+}
 .post-author-links {
   display: flex;
   gap: 16px;
-  margin: 12px 0 0;
   font-size: 12px;
 }
 
