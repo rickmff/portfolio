@@ -73,6 +73,8 @@ const md = new Marked(
           return /^[a-z0-9-]+$/.test(id) ? `${demoMarker(id)}\n` : "";
         }
         const cls = label ? `hljs language-${label}` : "hljs";
+        // A ```prompt block is for readers to paste into their AI: the page shows only a copy button.
+        if (label === "prompt") return `<figure class="code is-prompt"><pre><code class="hljs">${text}</code></pre></figure>\n`;
         return `<figure class="code">${label ? `<figcaption>${label}</figcaption>` : ""}<pre><code class="${cls}">${text}</code></pre></figure>\n`;
       },
       // Wide tables scroll on their own instead of pushing the page sideways.

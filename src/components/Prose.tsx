@@ -9,7 +9,7 @@ import { DEMO_MARKER } from "./demos/registry";
  */
 export function Prose({ html, className = "prose" }: { html: string; className?: string }) {
   const parts = html.split(DEMO_MARKER);
-  const copy = html.includes('<figure class="code">') ? <CodeCopy /> : null;
+  const copy = html.includes('<figure class="code') ? <CodeCopy /> : null;
   if (parts.length === 1 && !copy) return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />;
   return (
     <div className={className}>
