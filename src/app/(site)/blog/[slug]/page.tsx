@@ -89,15 +89,15 @@ export default async function PostPage({ params }: Props) {
         <Prose html={renderMarkdown(post.body, await imageDims(post.body))} />
         <aside className="prose post-author">
           <p className="eyebrow" style={{ margin: 0 }}>{t.blog.writtenBy}</p>
-          <p style={{ margin: "8px 0 0" }}>
+          <p className="post-author-line">
             <Link href="/about" rel="author">{settings.name}</Link>
-          </p>
-          <p className="post-author-links">
-            {profiles(settings).map((u) => (
-              <a key={u} href={u} rel="me noopener noreferrer" target="_blank" className="link-muted">
-                {new URL(u).hostname.replace(/^www\./, "")}
-              </a>
-            ))}
+            <span className="post-author-links">
+              {profiles(settings).map((u) => (
+                <a key={u} href={u} rel="me noopener noreferrer" target="_blank" className="link-muted">
+                  {new URL(u).hostname.replace(/^www\./, "")}
+                </a>
+              ))}
+            </span>
           </p>
         </aside>
         <p className="prose" style={{ marginTop: 48, fontSize: 13 }}>
