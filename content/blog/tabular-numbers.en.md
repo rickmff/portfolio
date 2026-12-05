@@ -56,8 +56,6 @@ In Tailwind it's the `tabular-nums` class, and it [works in every browser since 
 
 If nothing changes, your font has no tabular digits. Drop the file into [Wakamai Fondue](https://wakamaifondue.com) and look for `tnum`.
 
-## Let your AI do it
-
 ```prompt
 ---
 name: tabular-numbers

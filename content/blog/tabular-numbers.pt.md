@@ -56,8 +56,6 @@ No Tailwind é a classe `tabular-nums`, e [funciona em todo navegador desde 2020
 
 Se nada mudar, sua fonte não tem tabulares. Jogue o arquivo no [Wakamai Fondue](https://wakamaifondue.com) e veja se aparece `tnum`.
 
-## Deixa a IA fazer isso
-
 ```prompt
 ---
 name: tabular-numbers
