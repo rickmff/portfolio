@@ -22,8 +22,6 @@ Flip the switches and watch the column line up.
 tabular-table
 ```
 
-Tabular and right-aligned: you compare values without reading each one.
-
 ## In a sentence, keep proportional
 
 Mid-sentence, a tabular 1 leaves a gap.
@@ -94,5 +92,3 @@ tabular-nums only works if the font has the OpenType tnum feature.
 ## 5. Report
 One line per file and element changed, what you skipped and why, and any font without tnum. Then say where to see it: a page with a running timer, counter or numeric table.
 ```
-
-<p class="post-credit">Inspired by <a href="https://craft.gustavofior.com/tabular-numbers">Tabular Numbers</a>, by Gustavo Fior.</p>

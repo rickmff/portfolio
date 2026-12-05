@@ -22,8 +22,6 @@ Troque os botões e veja a coluna se alinhar.
 tabular-table
 ```
 
-Tabular e alinhado à direita: dá para comparar valores sem ler um por um.
-
 ## Em frase, fica proporcional
 
 No meio do texto, o 1 tabular deixa buraco.
@@ -94,5 +92,3 @@ tabular-nums only works if the font has the OpenType tnum feature.
 ## 5. Report
 One line per file and element changed, what you skipped and why, and any font without tnum. Then say where to see it: a page with a running timer, counter or numeric table.
 ```
-
-<p class="post-credit">Inspirado em <a href="https://craft.gustavofior.com/tabular-numbers">Tabular Numbers</a>, de Gustavo Fior.</p>
