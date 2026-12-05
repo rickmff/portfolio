@@ -10,7 +10,7 @@
 // The token is never printed.
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -85,6 +85,25 @@ function tint(file) {
   return "#" + avg.map((v) => v.toString(16).padStart(2, "0")).join("");
 }
 
+// On Vercel the API takes at most 4 MB per request (the function body cap is 4.5 MB). A film that is
+// bigger is re-encoded with two-pass x264 to land just under it; the original stays untouched.
+const MAX_BYTES = 3.8 * 1024 * 1024;
+async function fitted(file) {
+  const { size } = await stat(file);
+  if (size <= MAX_BYTES || !file.endsWith(".mp4")) return file;
+  const seconds = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]).toString());
+  const kbps = Math.floor((MAX_BYTES * 8) / 1000 / seconds) - 8;
+  const out = file.replace(/\.mp4$/, ".web.mp4");
+  const log = path.join(os.tmpdir(), `x264-${path.basename(file)}`);
+  // Drawn at 3/4 size (1440×810 desktop, 810×1440 mobile: the site's real layout size, still sharper
+  // than any card): at this bitrate it keeps fast scrolls free of the blocking 1080p shows.
+  const common = ["-y", "-loglevel", "error", "-i", file, "-vf", "scale=trunc(iw*3/8)*2:-2:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-b:v", `${kbps}k`, "-pix_fmt", "yuv420p", "-an", "-passlogfile", log];
+  execFileSync("ffmpeg", [...common, "-pass", "1", "-f", "mp4", "/dev/null"]);
+  execFileSync("ffmpeg", [...common, "-pass", "2", "-movflags", "+faststart", out]);
+  console.error(`re-encoded ${path.basename(file)} ${(size / 1048576).toFixed(1)} MB → ${((await stat(out)).size / 1048576).toFixed(1)} MB (${kbps} kb/s)`);
+  return out;
+}
+
 const base = JSON.parse(await readFile(path.join(dir, "payload.base.json"), "utf8"));
 const files = { showcaseUrl: "showcase.mp4", showcasePosterUrl: "showcase.webp", previewMobileUrl: "mobile.mp4", coverMobileUrl: "mobile.webp" };
 const media = {};
@@ -99,7 +118,7 @@ for (const [field, name] of Object.entries(files)) {
     continue;
   }
   const form = new FormData();
-  form.append("file", new Blob([await readFile(f)]), name);
+  form.append("file", new Blob([await readFile(await fitted(f))]), name);
   const up = await api("POST", "/media", form);
   if (up.status >= 300 || !up.json?.url) throw new Error(`Upload of ${name} failed: ${up.status} ${JSON.stringify(up.json)}`);
   media[field] = up.json.url;

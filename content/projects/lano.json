@@ -1,0 +1,22 @@
+{
+  "title": "Lano",
+  "slug": "lano",
+  "year": 2026,
+  "summary": "A money pilot for people in Brazil: it reads your purchases through Open Finance and tells you how much to set aside each week.",
+  "body": "## The problem\n\nMost people know they should save. Few manage it. The money leaves in small purchases, the month ends, and there is nothing left to put away. In Brazil, surveys keep showing the same picture: no emergency fund, no plan, and a lot of stress about money.\n\nBudgeting apps ask you to track everything by hand, and banks want you to move your money to them. Neither fits how people actually spend.\n\n## What I built\n\nI co-founded Lano and lead it as CTO. Lano turns saving into a side effect of spending.\n\n- **Connect any bank.** Accounts and cards come in through Open Finance, so there is nothing to type.\n- **Rules, not budgets.** Set aside a share of every purchase, say 10%, or only of the categories you choose. Change the rules whenever you want.\n- **A weekly nudge.** Every Sunday Lano tells you how much to move to a savings box in your own bank app. It never moves money itself: it is not a bank, not a card and not a network.\n- **Set aside vs. saved.** See what your rules put aside and what you actually saved.\n- **Ask about your money.** A chat answers questions about your spending.\n- **Private by design.** End-to-end encryption and zero-knowledge storage, so your financial data stays yours.\n\n## Result\n\nLano is free, with an optional contribution for those who want to support it. It opens in Brazil in January 2027, and early access is open at uselano.ai.",
+  "stack": "",
+  "liveUrl": "https://www.uselano.ai/en/",
+  "published": true,
+  "translations": {
+    "pt": {
+      "summary": "Um piloto para o seu dinheiro: lê suas compras pelo Open Finance e diz quanto guardar a cada semana.",
+      "body": "## O problema\n\nTodo mundo sabe que deveria guardar dinheiro. Pouca gente consegue. O dinheiro vai embora em compras pequenas, o mês acaba e não sobra nada para guardar. No Brasil, as pesquisas mostram sempre o mesmo retrato: sem reserva de emergência, sem plano e com muito estresse por causa de dinheiro.\n\nOs apps de orçamento pedem que você anote tudo à mão, e os bancos querem que você leve o seu dinheiro para eles. Nenhum dos dois combina com o jeito que as pessoas gastam de verdade.\n\n## O que eu construí\n\nSou co-fundador e CTO do Lano. O Lano transforma guardar dinheiro numa consequência de gastar.\n\n- **Conecte qualquer banco.** Contas e cartões entram pelo Open Finance, sem nada para digitar.\n- **Regras, não orçamentos.** Separe uma parte de cada compra, por exemplo 10%, ou só das categorias que você escolher. Mude as regras quando quiser.\n- **Um lembrete por semana.** Todo domingo o Lano diz quanto mover para uma caixinha no app do seu próprio banco. Ele nunca mexe no seu dinheiro: não é banco, não é cartão e não é rede.\n- **Separado vs. guardado.** Veja quanto as suas regras separaram e quanto você guardou de fato.\n- **Pergunte sobre o seu dinheiro.** Um chat responde dúvidas sobre os seus gastos.\n- **Privado por padrão.** Criptografia de ponta a ponta e armazenamento zero-knowledge, para os seus dados financeiros continuarem seus.\n\n## Resultado\n\nO Lano é grátis, com uma contribuição opcional para quem quiser apoiar. Ele abre no Brasil em janeiro de 2027, e o acesso antecipado já está aberto em uselano.ai."
+    }
+  },
+  "tint": "#ffffff",
+  "showcaseUrl": "https://cuq4a0zhq1jxefqs.public.blob.vercel-storage.com/media/49a1172d-5526-4d31-bd9d-bd649058b732.mp4",
+  "showcasePosterUrl": "https://cuq4a0zhq1jxefqs.public.blob.vercel-storage.com/media/dba57080-ba89-43e4-8a3d-392b3ffe5fc8.webp",
+  "previewMobileUrl": "https://cuq4a0zhq1jxefqs.public.blob.vercel-storage.com/media/eca97d29-5ad5-41c3-b775-f3e896365b85.mp4",
+  "coverMobileUrl": "https://cuq4a0zhq1jxefqs.public.blob.vercel-storage.com/media/a3cb4caa-723e-45e8-b922-37db53055441.webp",
+  "showcaseMobileAt": null
+}
