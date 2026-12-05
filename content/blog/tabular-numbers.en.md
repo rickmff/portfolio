@@ -38,6 +38,10 @@ Mono fixes it too, but it changes the voice of the whole component.
 tabular-mono
 ```
 
+## In Figma
+
+Select the text, open the type settings and, under **Details → Numbers**, set **Number spacing** to **Tabular**. Save it as a text style for prices, tables and counters.
+
 ## The code
 
 ```css
@@ -51,10 +55,6 @@ td.num {
 In Tailwind it's the `tabular-nums` class, and it [works in every browser since 2020](https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric).
 
 If nothing changes, your font has no tabular digits. Drop the file into [Wakamai Fondue](https://wakamaifondue.com) and look for `tnum`.
-
-## In Figma
-
-Select the text, open the type settings and, under **Details → Numbers**, set **Number spacing** to **Tabular**. Save it as a text style for prices, tables and counters.
 
 ```prompt
 ---
