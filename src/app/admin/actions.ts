@@ -23,6 +23,11 @@ const optionalText = z
   .string()
   .trim()
   .transform((v) => (v === "" ? null : v));
+/** A link field: an http(s) URL or an uploaded /media/ path, never javascript: or data:. Same rule as the content API. */
+const optionalUrl = optionalText.refine(
+  (v) => v === null || v.startsWith("/media/") || /^https?:\/\//i.test(v),
+  "Links must start with https://, http:// or /media/",
+);
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Colours must be hex, like #1F3A5F");
 const checkbox = z.preprocess((v) => v === "on", z.boolean());
 const optionalInt = (min: number, max: number) =>
@@ -85,9 +90,9 @@ const projectSchema = z.object({
   body: z.string(),
   year: z.coerce.number().int().min(1990).max(2100),
   stack: z.string().trim(),
-  liveUrl: optionalText,
-  repoUrl: optionalText,
-  previewUrl: optionalText,
+  liveUrl: optionalUrl,
+  repoUrl: optionalUrl,
+  previewUrl: optionalUrl,
   tint: hex,
   sort: z.coerce.number().int(),
   published: checkbox,
@@ -153,7 +158,7 @@ const bookSchema = z.object({
   notesGenerated: checkbox,
   quote: z.string().trim(),
   quoteSource: z.string().trim(),
-  readUrl: optionalText.pipe(z.url("Free edition link must be a URL").nullable()),
+  readUrl: optionalText.pipe(z.url({ protocol: /^https?$/, error: "Free edition link must be an http(s) URL" }).nullable()),
   color: hex,
   ink: hex,
   thickness: z.coerce.number().int().min(14).max(80),
@@ -286,7 +291,7 @@ export async function uploadImage(fd: FormData): Promise<{ url?: string; error?:
 
 const harnessSchema = z.object({
   name: z.string().trim().min(1, "required"),
-  url: z.url("Link must be a URL"),
+  url: z.url({ protocol: /^https?$/, error: "Link must be an http(s) URL" }),
   description: z.string().trim(),
   category: z.string().trim(),
   sort: z.coerce.number().int(),
