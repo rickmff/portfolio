@@ -58,7 +58,7 @@ If nothing changes, your font has no tabular digits. Drop the file into [Wakamai
 
 ## Let your AI do it
 
-Copy this and paste it into the AI you use on your project (Claude Code, Cursor, Codex…). It finds the shaking numbers and applies the fix.
+Copy the prompt and paste it into the AI you use on your project (Claude Code, Cursor, Codex…). It finds the shaking numbers and applies the fix.
 
 ```prompt
 ---

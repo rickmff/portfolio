@@ -58,7 +58,7 @@ Se nada mudar, sua fonte não tem tabulares. Jogue o arquivo no [Wakamai Fondue]
 
 ## Deixa a IA fazer isso
 
-Copie e cole na IA que você usa no seu projeto (Claude Code, Cursor, Codex…). Ela acha os números que tremem e aplica o conserto.
+Copie o prompt e cole na IA que você usa no seu projeto (Claude Code, Cursor, Codex…). Ela acha os números que tremem e aplica o conserto.
 
 ```prompt
 ---

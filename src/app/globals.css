@@ -3287,3 +3287,23 @@ button.book-read {
 .prose figure.code code.language-prompt {
   white-space: pre-wrap;
 }
+.prose figure.code.is-prompt {
+  margin: 1.4em 0;
+}
+.prose figure.code.is-prompt pre {
+  display: none;
+}
+.prose figure.code.is-prompt .code-copy {
+  position: static;
+  opacity: 1;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--bg);
+  background: var(--ink);
+  box-shadow: none;
+  padding: 10px 18px;
+}
+.prose figure.code.is-prompt .code-copy:hover {
+  color: var(--bg);
+  background: color-mix(in srgb, var(--ink) 85%, var(--bg));
+}
