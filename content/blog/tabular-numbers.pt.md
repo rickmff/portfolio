@@ -4,8 +4,6 @@ Olha esse cronômetro. Mesma fonte, mesmo tamanho. Só um treme.
 tabular-timer
 ```
 
-A culpa é dos algarismos proporcionais. O conserto é uma linha de CSS. A ideia veio [deste texto do Gustavo Fior](https://craft.gustavofior.com/tabular-numbers).
-
 ## Cada algarismo tem sua largura
 
 Por padrão, o 1 é magrinho e o 0 é largo. Com algarismos tabulares, todos ganham a mesma caixa.
@@ -23,8 +21,6 @@ Troque os botões e veja a coluna se alinhar.
 ```demo
 tabular-table
 ```
-
-Tabular e alinhado à direita: dá para comparar valores sem ler um por um.
 
 ## Em frase, fica proporcional
 

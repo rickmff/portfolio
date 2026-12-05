@@ -4,8 +4,6 @@ Look at this timer. Same font, same size. Only one of them shakes.
 tabular-timer
 ```
 
-Blame proportional digits. The fix is one line of CSS. The idea came from [this piece by Gustavo Fior](https://craft.gustavofior.com/tabular-numbers).
-
 ## Every digit has its own width
 
 By default, the 1 is skinny and the 0 is wide. With tabular digits, they all get the same box.
@@ -23,8 +21,6 @@ Flip the switches and watch the column line up.
 ```demo
 tabular-table
 ```
-
-Tabular and right-aligned: you compare values without reading each one.
 
 ## In a sentence, keep proportional
 
