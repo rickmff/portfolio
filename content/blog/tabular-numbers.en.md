@@ -1,70 +1,102 @@
-Watch the timer below for a few seconds. Both rows show the same time, in the same font, at the same size. Only one of them shakes.
+Look at this timer. Same font, same size. Only one of them shakes.
 
 ```demo
 tabular-timer
 ```
 
-The difference is one line of CSS: `font-variant-numeric: tabular-nums`. I came back to it reading Gustavo Fior's [piece on tabular numbers](https://craft.gustavofior.com/tabular-numbers), part of his Craft collection of interface details. It made me want two things: to write about it, and to make my blog able to show it instead of describing it. This is the first post on this site with live demos.
+Blame proportional digits. The fix is one line of CSS. The idea came from [this piece by Gustavo Fior](https://craft.gustavofior.com/tabular-numbers).
 
-## Digits come in two widths
+## Every digit has its own width
 
-Most text fonts ship two sets of digits. Proportional figures take the width of their shape: a 1 is narrow, a 0 is wide. Tabular figures all share one width, so every digit gets the same slot.
+By default, the 1 is skinny and the 0 is wide. With tabular digits, they all get the same box.
 
 ```demo
 tabular-digits
 ```
 
-I checked the font this site uses, Geist. Its default digits are proportional: the 1 is 384 units wide and the 0 is 663. With tabular figures on, all ten are 600. The OpenType spec says tabular widths ["will generally, but not always, be the default"](https://learn.microsoft.com/en-us/typography/opentype/spec/features_pt#tag-tnum). Geist is one of the "not always": on this site, any number that changes jitters unless I ask for the other set.
+In Geist, the font on this site, the 1 is 384 units wide and the 0 is 663. Tabular ones are all 600.
 
-## Sentences want proportional, changing numbers want tabular
+## In a table, it becomes a grid
 
-Proportional figures read better inside a sentence, like "I read 12 books this year". Equal widths there leave odd gaps around the 1.
-
-Tabular figures go where numbers change or stack:
-
-- clocks, timers and countdowns
-- counters, scores and percentages
-- prices and balances that update live
-- any numeric column in a table
-
-## Tables want a grid
-
-In a column, equal widths become a vertical grid: units under units, tens under tens. Add right alignment and numbers of different lengths share the same right edge, so you compare sizes at a glance instead of reading each value.
+Flip the switches and watch the column line up.
 
 ```demo
 tabular-table
 ```
 
-Try proportional and left-aligned, then tabular and right-aligned. Same data, much less work for the eye.
+Tabular and right-aligned: you compare values without reading each one.
 
-## You don't need a monospace font
+## In a sentence, keep proportional
 
-The usual reflex when numbers jitter is to switch to a monospace font. It works, but it changes the voice of the whole component: a price in a mono font next to a title in a sans looks like it came from another product. Tabular figures keep the typeface and fix only the widths.
+Mid-sentence, a tabular 1 leaves a gap.
+
+```demo
+tabular-inline
+```
+
+## You don't need a mono font
+
+Mono fixes it too, but it changes the voice of the whole component.
+
+```demo
+tabular-mono
+```
+
+## The code
 
 ```css
-.price,
 .timer,
+.price,
 td.num {
   font-variant-numeric: tabular-nums;
 }
 ```
 
-In Tailwind it's the `tabular-nums` class. The property has worked [in every major browser since January 2020](https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric), and the [CSS Fonts spec](https://www.w3.org/TR/css-fonts-4/#font-variant-numeric-prop) maps it straight to the OpenType `tnum` feature.
+In Tailwind it's the `tabular-nums` class, and it [works in every browser since 2020](https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric).
 
-## When it does nothing
+If nothing changes, your font has no tabular digits. Drop the file into [Wakamai Fondue](https://wakamaifondue.com) and look for `tnum`.
 
-`tabular-nums` only turns on something the font already has. If nothing changes, the font has no `tnum` feature. Drop the file into [Wakamai Fondue](https://wakamaifondue.com) to see what it supports, or use another font for the numbers. And leave it off in running text, where a tabular 1 looks like it's standing alone.
+## Let your AI do it
 
-## Why this post has demos
+Copy this and paste it into the AI you use on your project (Claude Code, Cursor, Codex…). It finds the shaking numbers and applies the fix.
 
-A post about numbers that move can't make the point with screenshots. So I added interactive blocks to my blog: in the editor I type `/demo`, pick one, and the post gets a live component in the site's own fonts and styles. The three above are the first ones.
+```prompt
+---
+name: tabular-numbers
+description: Find numbers that shake or misalign in this project's UI and fix them with tabular digits (font-variant-numeric: tabular-nums). Use when asked to fix jittery numbers or check numeric typography.
+---
 
-Next time a number in your interface shakes, check the digits before you reach for a mono font.
+# Tabular numbers
 
-## References
+Goal: every number that changes, or sits in a column, gives each digit the same width. Numbers inside sentences stay as they are.
 
-1. Gustavo Fior, [Tabular Numbers](https://craft.gustavofior.com/tabular-numbers), Craft.
-2. MDN, [font-variant-numeric](https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric).
-3. W3C, [CSS Fonts Module Level 4: numerical formatting](https://www.w3.org/TR/css-fonts-4/#font-variant-numeric-prop).
-4. Microsoft, [OpenType feature tags: tnum](https://learn.microsoft.com/en-us/typography/opentype/spec/features_pt#tag-tnum).
-5. [Wakamai Fondue](https://wakamaifondue.com), to inspect a font's features.
+## 1. Learn the stack
+- Tailwind (tailwind.config.*, @import "tailwindcss") or plain CSS / CSS-in-JS?
+- Which fonts render the numbers (font-family, next/font, @font-face)?
+
+## 2. Find the numbers
+Look for numbers that change or stack:
+- clocks, timers, countdowns, durations, progress %
+- counters, scores, badge counts, pagination totals
+- prices, balances, live metrics, KPI tiles
+- numeric table columns, chart axes and tooltips
+- amount and code (OTP) inputs
+Search hints: toLocaleString, Intl.NumberFormat, toFixed, setInterval, requestAnimationFrame, <table, <td, price, amount, total, count, timer.
+Skip numbers in running text (paragraphs, headings, "12 books").
+
+## 3. Fix
+- Tailwind: add the tabular-nums class to the element that renders the number, or to the table or column.
+- CSS: font-variant-numeric: tabular-nums; on that element or on one shared class (.num, td.num).
+- Right-align numeric table columns and their headers.
+- Don't switch to a monospace font to stop the shaking.
+- Prefer one shared class to many inline styles. Keep the diff small.
+
+## 4. Check the font
+tabular-nums only works if the font has the OpenType tnum feature.
+- If you can read the font file, list its features (for example with fontTools).
+- If not, ask the user to drop the file into https://wakamaifondue.com and look for tnum.
+- If a font has no tnum, say so and suggest one that has it. Don't fake it.
+
+## 5. Report
+One line per file and element changed, what you skipped and why, and any font without tnum. Then say where to see it: a page with a running timer, counter or numeric table.
+```

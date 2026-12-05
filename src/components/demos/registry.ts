@@ -12,6 +12,8 @@ export const DEMOS = [
   { id: "tabular-digits", title: "Digit widths", description: "Proportional vs tabular digits, side by side." },
   { id: "tabular-timer", title: "Running timer", description: "A stopwatch that shows why changing numbers jitter." },
   { id: "tabular-table", title: "Numeric table", description: "A table with figure and alignment switches." },
+  { id: "tabular-inline", title: "Numbers in a sentence", description: "Why running text keeps proportional digits." },
+  { id: "tabular-mono", title: "Tabular vs monospace", description: "A live price in tabular digits or a mono font." },
 ] as const;
 
 export type DemoId = (typeof DEMOS)[number]["id"];
