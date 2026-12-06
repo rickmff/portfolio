@@ -88,7 +88,6 @@ export default async function PostPage({ params }: Props) {
       <div className="wrap">
         <Prose html={renderMarkdown(post.body, await imageDims(post.body))} />
         <aside className="prose post-author">
-          <p className="eyebrow" style={{ margin: 0 }}>{t.blog.writtenBy}</p>
           <p className="post-author-line">
             <Link href="/about" rel="author">{settings.name}</Link>
             <span className="post-author-links">
