@@ -14,6 +14,9 @@ export const DEMOS = [
   { id: "tabular-table", title: "Numeric table", description: "A table with figure and alignment switches." },
   { id: "tabular-inline", title: "Numbers in a sentence", description: "Why running text keeps proportional digits." },
   { id: "tabular-mono", title: "Tabular vs monospace", description: "A live price in tabular digits or a mono font." },
+  { id: "gap-cursor", title: "Hover through the gap", description: "A cursor runs down two menus; one loses the hover between links." },
+  { id: "gap-click", title: "Clicks in the gap", description: "Click between links and see which clicks land, with hit areas shown." },
+  { id: "gap-padding", title: "Gap, padding or ::before", description: "Three ways to space a menu and what each does to the hit area." },
 ] as const;
 
 export type DemoId = (typeof DEMOS)[number]["id"];
