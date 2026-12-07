@@ -42,7 +42,7 @@ Projects, books and writing, with a small backoffice to manage it all.
         <li>Blog in English and Portuguese, with RSS and interactive demos inside posts.</li>
         <li>Content API at <code>/api/content</code> to publish from scripts.</li>
         <li>Sitemap, Open Graph images and <code>llms.txt</code>.</li>
-        <li>Traffic in the backoffice: page views and visitors for every site you own, from a one-line script, no cookies.</li>
+        <li>Traffic in the backoffice: page views and visits for every site you own, from Cloudflare Web Analytics.</li>
         <li>An AI avatar on About that answers from the site's content (Claude, opt-in with <code>ANTHROPIC_API_KEY</code>).</li>
       </ul>
     </td>
@@ -140,13 +140,15 @@ Import the repo in Vercel, add the Turso integration and a Blob store, then set 
 
 ## Traffic
 
-`/admin/traffic` shows a card per site with its image, name, page views, daily visitors and a sparkline (7, 30 or 90 days). Add a site there, then paste its snippet into that site's `<head>`:
+`/admin/traffic` shows a card per site with its image, name, page views, visits and a sparkline (7, 30 or 90 days, by UTC day). The numbers come from [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/), which is free for any number of sites, proxied through Cloudflare or not.
 
-```html
-<script async src="https://rickmff.com/t.js" data-site="lano"></script>
-```
+1. In Cloudflare, open Analytics & Logs, Web Analytics, and add each site. Paste the JS snippet it gives into that site's `<head>`.
+2. Create an API token with **Account › Account Analytics › Read**.
+3. Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in Vercel.
+4. For this site, set `CLOUDFLARE_BEACON_TOKEN` to the token in its snippet; the layout adds the beacon.
+5. In `/admin/traffic`, open each site and paste its site tag (the `siteTag` in the address bar when the site is open in Web Analytics).
 
-The script sends one beacon per page (and per client-side navigation) to `/api/hit`. A hit counts only when the page's hostname is one of the site's domains or a subdomain, and bots are skipped. Visitors are counted once a day per site from a salted hash of IP and user agent that rotates daily (`TRAFFIC_SALT`, falling back to `SESSION_SECRET`); no IP or cookie is stored. Days follow Europe/Lisbon. A site with a strict CSP must allow `https://rickmff.com` in `script-src` and `connect-src`.
+Results are cached for 5 minutes.
 
 ## Interactive demos in posts
 

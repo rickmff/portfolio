@@ -1764,10 +1764,15 @@ a.adm-chip:hover {
   border-style: dashed;
   color: var(--adm-muted);
 }
-.adm-snippet {
-  display: block;
-  white-space: pre-wrap;
-  word-break: break-all;
+.adm-spark-empty {
+  border-bottom: 1px dashed var(--adm-line-strong);
+}
+.adm-traffic-setup {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--adm-code);
+  color: var(--adm-text);
+}
+.adm-traffic-setup code {
   font-size: 12px;
-  user-select: all;
 }

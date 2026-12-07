@@ -1,108 +1,97 @@
-import { createHash } from "node:crypto";
-import { and, eq, gte, inArray, lt, sql } from "drizzle-orm";
-import { db, schema } from "@/db";
+import "server-only";
 
-const { sites, siteDays, siteVisitors } = schema;
+/** Cloudflare groups by UTC day, so the chart's days are UTC days too. */
+const ZONE = "UTC";
+const DAY = 86_400_000;
 
-/** Days are counted in the owner's time zone, so "today" on the chart matches their day. */
-const ZONE = "Europe/Lisbon";
-
-const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|embedly|monitor|uptime|pingdom|curl|wget|python|node-fetch|axios/i;
+export const RANGES = [7, 30, 90] as const;
+export type Range = (typeof RANGES)[number];
 
 export function dayIn(date: Date) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 }
 
-export function isBot(ua: string) {
-  return !ua || BOT.test(ua);
-}
-
-export function parseDomains(domains: string) {
-  return domains
-    .split(",")
-    .map((d) => d.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, ""))
-    .filter(Boolean);
-}
-
-/** The hostname may report hits for the site: an exact listed domain or a subdomain of one. */
-export function hostAllowed(host: string, domains: string) {
-  const h = host.toLowerCase();
-  return parseDomains(domains).some((d) => h === d || h.endsWith(`.${d}`));
-}
-
-function visitorHash(siteId: number, day: string, ip: string, ua: string) {
-  const salt = process.env.TRAFFIC_SALT || process.env.SESSION_SECRET || "traffic";
-  return createHash("sha256").update(`${salt}|${day}|${siteId}|${ip}|${ua}`).digest("base64url").slice(0, 22);
-}
-
-export type HitResult = "counted" | "unknown-site" | "wrong-host" | "bot";
-
-/** Counts one page view; the visitor counts once per site per day. */
-export async function recordHit({ key, host, ip, ua, now = new Date() }: { key: string; host: string; ip: string; ua: string; now?: Date }): Promise<HitResult> {
-  if (isBot(ua)) return "bot";
-  const [site] = await db.select({ id: sites.id, domains: sites.domains }).from(sites).where(eq(sites.key, key));
-  if (!site) return "unknown-site";
-  if (!hostAllowed(host, site.domains)) return "wrong-host";
-
-  const day = dayIn(now);
-  const fresh = await db
-    .insert(siteVisitors)
-    .values({ siteId: site.id, day, hash: visitorHash(site.id, day, ip, ua) })
-    .onConflictDoNothing()
-    .returning({ hash: siteVisitors.hash });
-  const newVisitor = fresh.length > 0 ? 1 : 0;
-
-  await db
-    .insert(siteDays)
-    .values({ siteId: site.id, day, views: 1, visitors: newVisitor })
-    .onConflictDoUpdate({
-      target: [siteDays.siteId, siteDays.day],
-      set: { views: sql`${siteDays.views} + 1`, visitors: sql`${siteDays.visitors} + ${newVisitor}` },
-    });
-
-  if (Math.random() < 0.02) {
-    const yesterday = dayIn(new Date(now.getTime() - 86_400_000));
-    await db.delete(siteVisitors).where(lt(siteVisitors.day, yesterday));
-  }
-  return "counted";
-}
-
-export const RANGES = [7, 30, 90] as const;
-export type Range = (typeof RANGES)[number];
-
 /** The last `days` calendar days, oldest first, ending today. */
 export function dayList(days: number, now = new Date()) {
-  return Array.from({ length: days }, (_, i) => dayIn(new Date(now.getTime() - (days - 1 - i) * 86_400_000)));
+  return Array.from({ length: days }, (_, i) => dayIn(new Date(now.getTime() - (days - 1 - i) * DAY)));
+}
+
+/** Strips a pasted URL down to its hostname: "https://www.uselano.ai/en/" → "www.uselano.ai". */
+export function cleanDomain(value: string) {
+  return value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/[/?#].*$/, "");
+}
+
+const ENDPOINT = "https://api.cloudflare.com/client/v4/graphql";
+
+/** Cloudflare Web Analytics: the account id and an API token with Account Analytics: Read. */
+export function analyticsConfig() {
+  const account = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
+  const token = process.env.CLOUDFLARE_API_TOKEN?.trim();
+  return account && token ? { account, token } : null;
 }
 
 export type SiteTraffic = {
-  days: { day: string; views: number; visitors: number }[];
+  days: { day: string; views: number; visits: number }[];
   views: number;
-  visitors: number;
+  visits: number;
   /** Views in the range before this one, for the change badge. */
   previousViews: number;
 };
 
-/** Daily views and visitors for each site over the last `days` days, with empty days filled in. */
-export async function trafficFor(siteIds: number[], days: number, now = new Date()): Promise<Map<number, SiteTraffic>> {
-  const out = new Map<number, SiteTraffic>();
-  if (siteIds.length === 0) return out;
-  const list = dayList(days * 2, now);
-  const current = list.slice(days);
-  const rows = await db
-    .select()
-    .from(siteDays)
-    .where(and(inArray(siteDays.siteId, siteIds), gte(siteDays.day, list[0])));
-  for (const id of siteIds) {
-    const mine = new Map(rows.filter((r) => r.siteId === id).map((r) => [r.day, r]));
-    const series = current.map((day) => ({ day, views: mine.get(day)?.views ?? 0, visitors: mine.get(day)?.visitors ?? 0 }));
-    const previousViews = list.slice(0, days).reduce((n, day) => n + (mine.get(day)?.views ?? 0), 0);
-    out.set(id, {
-      days: series,
-      views: series.reduce((n, d) => n + d.views, 0),
-      visitors: series.reduce((n, d) => n + d.visitors, 0),
-      previousViews,
-    });
+export type TrafficResult = { ok: true; data: SiteTraffic } | { ok: false; reason: "not-configured" | "no-site-tag" | "error" };
+
+const QUERY = `query Traffic($account: string!, $siteTag: string!, $since: Date!, $until: Date!) {
+  viewer {
+    accounts(filter: { accountTag: $account }) {
+      days: rumPageloadEventsAdaptiveGroups(
+        limit: 1000
+        filter: { siteTag: $siteTag, date_geq: $since, date_leq: $until }
+        orderBy: [date_ASC]
+      ) {
+        count
+        sum { visits }
+        dimensions { date }
+      }
+    }
   }
-  return out;
+}`;
+
+type Row = { count: number; sum: { visits: number }; dimensions: { date: string } };
+
+async function pageloads(siteTag: string, since: string, until: string) {
+  const config = analyticsConfig();
+  if (!config) throw new Error("not-configured");
+  const res = await fetch(ENDPOINT, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${config.token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ query: QUERY, variables: { account: config.account, siteTag, since, until } }),
+    next: { revalidate: 300 },
+  });
+  const json = (await res.json()) as { data?: { viewer?: { accounts?: { days?: Row[] }[] } }; errors?: { message: string }[] | null };
+  if (!res.ok || json.errors?.length) throw new Error(json.errors?.[0]?.message ?? `Cloudflare answered ${res.status}`);
+  return json.data?.viewer?.accounts?.[0]?.days ?? [];
+}
+
+/** Daily page views and visits of one site over the last `days` days, with empty days filled in. */
+export async function siteTraffic(siteTag: string | null, days: number, now = new Date()): Promise<TrafficResult> {
+  if (!analyticsConfig()) return { ok: false, reason: "not-configured" };
+  if (!siteTag) return { ok: false, reason: "no-site-tag" };
+  try {
+    const list = dayList(days * 2, now);
+    const rows = await pageloads(siteTag, list[0], list.at(-1)!);
+    const byDay = new Map(rows.map((r) => [r.dimensions.date, r]));
+    const series = list.slice(days).map((day) => ({ day, views: byDay.get(day)?.count ?? 0, visits: byDay.get(day)?.sum.visits ?? 0 }));
+    return {
+      ok: true,
+      data: {
+        days: series,
+        views: series.reduce((n, d) => n + d.views, 0),
+        visits: series.reduce((n, d) => n + d.visits, 0),
+        previousViews: list.slice(0, days).reduce((n, day) => n + (byDay.get(day)?.count ?? 0), 0),
+      },
+    };
+  } catch (e) {
+    console.error("traffic", siteTag, e);
+    return { ok: false, reason: "error" };
+  }
 }

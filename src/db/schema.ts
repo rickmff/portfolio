@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { integer, primaryKey, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 // SQLite (Turso / libSQL). Types map from the old Postgres schema like this: serial → integer
 // autoincrement, varchar(n) → text (length checked by zod, not the database), boolean → integer
@@ -134,46 +134,19 @@ export const avatarUsage = sqliteTable("avatar_usage", {
 });
 
 /**
- * Sites whose visits the backoffice tracks (/admin/traffic). Each one loads /t.js with its `key`,
- * and hits are only counted when the page's hostname is one of `domains`.
+ * Sites shown on /admin/traffic. Visits come from Cloudflare Web Analytics through each site's
+ * site tag; a site without one shows a card waiting to be connected.
  */
 export const sites = sqliteTable("sites", {
   id: id(),
-  key: varchar("key", { length: 60 }).notNull().unique(),
   name: varchar("name", { length: 120 }).notNull(),
-  /** Hostnames that may report hits, comma separated, e.g. "uselano.ai, app.uselano.ai". */
-  domains: text("domains").notNull(),
+  domain: varchar("domain", { length: 200 }).notNull(),
+  siteTag: varchar("site_tag", { length: 64 }),
   coverUrl: text("cover_url"),
   /** A portfolio project whose cover the card borrows when the site has none of its own. */
   projectId: integer("project_id"),
   sort: integer("sort").notNull().default(0),
   ...timestamps,
 });
-
-/** Page views and unique visitors per site per day (Europe/Lisbon). */
-export const siteDays = sqliteTable(
-  "site_days",
-  {
-    siteId: integer("site_id").notNull(),
-    day: varchar("day", { length: 10 }).notNull(),
-    views: integer("views").notNull().default(0),
-    visitors: integer("visitors").notNull().default(0),
-  },
-  (t) => [primaryKey({ columns: [t.siteId, t.day] })],
-);
-
-/**
- * Salted, daily-rotated hashes of the visitors seen today, so a visitor counts once a day. No IP
- * or cookie is stored; rows older than yesterday are pruned.
- */
-export const siteVisitors = sqliteTable(
-  "site_visitors",
-  {
-    siteId: integer("site_id").notNull(),
-    day: varchar("day", { length: 10 }).notNull(),
-    hash: varchar("hash", { length: 24 }).notNull(),
-  },
-  (t) => [primaryKey({ columns: [t.siteId, t.day, t.hash] })],
-);
 
 export type Site = typeof sites.$inferSelect;

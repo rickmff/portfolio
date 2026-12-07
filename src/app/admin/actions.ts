@@ -13,7 +13,7 @@ import { SESSION_COOKIE } from "@/lib/session";
 import { SETTING_KEYS, TRANSLATED_SETTINGS, type SettingKey } from "@/lib/settings";
 import { type BookDetails, type BookHit, bookDetails, searchBooks } from "@/lib/book-lookup";
 import { saveRemoteImage, saveUpload } from "@/lib/uploads";
-import { parseDomains } from "@/lib/traffic";
+import { cleanDomain } from "@/lib/traffic";
 import type { Translations } from "@/db/schema";
 
 export type FormState = { error?: string; ok?: boolean } | undefined;
@@ -326,17 +326,11 @@ export async function deleteHarnessItem(id: number) {
 
 const siteSchema = z.object({
   name: z.string().trim().min(1, "required").max(120),
-  key: z
+  domain: z
     .string()
-    .trim()
-    .toLowerCase()
-    .regex(/^[a-z0-9-]{1,60}$/, "Use lowercase letters, digits and dashes"),
-  domains: z
-    .string()
-    .trim()
-    .min(1, "required")
-    .transform((v) => parseDomains(v).join(", "))
-    .refine((v) => v.length > 0, "Add at least one domain"),
+    .transform(cleanDomain)
+    .refine((v) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(v), "Use a domain like uselano.ai"),
+  siteTag: optionalText.refine((v) => v === null || /^[0-9a-f]{32}$/i.test(v), "Paste the site tag from Cloudflare Web Analytics (32 hex characters)"),
   projectId: optionalInt(1, 1_000_000),
   sort: z.coerce.number().int(),
   removeCover: checkbox,
@@ -360,8 +354,6 @@ export async function saveSite(_: FormState, fd: FormData): Promise<FormState> {
 
 export async function deleteSite(id: number) {
   await requireAdmin();
-  await db.delete(schema.siteDays).where(eq(schema.siteDays.siteId, id));
-  await db.delete(schema.siteVisitors).where(eq(schema.siteVisitors.siteId, id));
   await db.delete(sites).where(eq(sites.id, id));
   revalidatePath("/admin/traffic");
   redirect("/admin/traffic");

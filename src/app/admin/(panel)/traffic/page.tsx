@@ -4,7 +4,7 @@ import { Icon } from "@/components/admin/Icon";
 import { Sparkline } from "@/components/admin/Sparkline";
 import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
-import { RANGES, type Range, parseDomains, trafficFor } from "@/lib/traffic";
+import { RANGES, type Range, analyticsConfig, siteTraffic } from "@/lib/traffic";
 
 const number = new Intl.NumberFormat("en");
 
@@ -21,7 +21,7 @@ export default async function TrafficAdmin({ searchParams }: { searchParams: Pro
   const rows = await db.select().from(schema.sites).orderBy(asc(schema.sites.sort), asc(schema.sites.id));
   const projectIds = rows.map((r) => r.projectId).filter((n): n is number => n != null);
   const [traffic, projects] = await Promise.all([
-    trafficFor(rows.map((r) => r.id), range),
+    Promise.all(rows.map((r) => siteTraffic(r.siteTag, range))),
     projectIds.length
       ? db
           .select({ id: schema.projects.id, cover: schema.projects.coverUrl, poster: schema.projects.showcasePosterUrl, tint: schema.projects.tint })
@@ -30,7 +30,9 @@ export default async function TrafficAdmin({ searchParams }: { searchParams: Pro
       : Promise.resolve([]),
   ]);
   const byProject = new Map(projects.map((p) => [p.id, p]));
-  const total = [...traffic.values()].reduce((n, t) => n + t.views, 0);
+  const total = traffic.reduce((n, t) => n + (t.ok ? t.data.views : 0), 0);
+  const configured = analyticsConfig() !== null;
+  const failed = traffic.some((t) => !t.ok && t.reason === "error");
 
   return (
     <div className="adm-page adm-page-wide">
@@ -47,17 +49,33 @@ export default async function TrafficAdmin({ searchParams }: { searchParams: Pro
           <Link href="/admin/traffic/new" className="adm-btn primary sm"><Icon name="plus" size={14} /> Add site</Link>
         </div>
       </header>
-      <p className="muted adm-traffic-sum">
-        {number.format(total)} page views across {rows.length} {rows.length === 1 ? "site" : "sites"} in the last {range} days.
-      </p>
+      {configured ? (
+        <p className="muted adm-traffic-sum">
+          {number.format(total)} page views across {rows.length} {rows.length === 1 ? "site" : "sites"} in the last {range} days, from Cloudflare Web Analytics.
+          {failed ? " Some sites could not be loaded; check their site tag." : null}
+        </p>
+      ) : (
+        <p className="adm-traffic-sum adm-traffic-setup">
+          Connect Cloudflare Web Analytics to see visits: set <code>CLOUDFLARE_ACCOUNT_ID</code> and <code>CLOUDFLARE_API_TOKEN</code> in
+          Vercel, then add each site&apos;s site tag here.
+        </p>
+      )}
       <div className="adm-traffic">
-        {rows.map((s) => {
-          const t = traffic.get(s.id)!;
+        {rows.map((s, i) => {
+          const result = traffic[i];
+          const t = result.ok ? result.data : null;
           const p = s.projectId ? byProject.get(s.projectId) : undefined;
           const image = s.coverUrl ?? p?.poster ?? p?.cover ?? null;
-          const domain = parseDomains(s.domains)[0];
-          const delta = change(t.views, t.previousViews);
-          const quiet = t.views === 0 && t.previousViews === 0;
+          const delta = t ? change(t.views, t.previousViews) : null;
+          const hint = !result.ok
+            ? result.reason === "no-site-tag"
+              ? "Add its Cloudflare site tag."
+              : result.reason === "error"
+                ? "Cloudflare did not answer for this site."
+                : null
+            : t && t.views === 0 && t.previousViews === 0
+              ? "No visits yet. Is the Cloudflare beacon on the site?"
+              : null;
           return (
             <Link key={s.id} href={`/admin/traffic/${s.id}`} className="adm-site">
               <div className="adm-site-img" style={{ background: p?.tint ?? undefined }}>
@@ -72,16 +90,16 @@ export default async function TrafficAdmin({ searchParams }: { searchParams: Pro
                 <div className="adm-site-head">
                   <div>
                     <strong>{s.name}</strong>
-                    <span className="muted mono">{domain}</span>
+                    <span className="muted mono">{s.domain}</span>
                   </div>
                   {delta ? <span className={`adm-tag ${delta.tone}`}>{delta.text}</span> : null}
                 </div>
                 <div className="adm-site-stats">
-                  <span><b className="mono">{number.format(t.views)}</b> views</span>
-                  <span className="muted"><b className="mono">{number.format(t.visitors)}</b> visitors</span>
+                  <span><b className="mono">{t ? number.format(t.views) : "—"}</b> views</span>
+                  <span className="muted"><b className="mono">{t ? number.format(t.visits) : "—"}</b> visits</span>
                 </div>
-                <Sparkline days={t.days} label={`${s.name}: ${t.views} views in the last ${range} days`} />
-                {quiet ? <span className="muted adm-site-hint">No hits yet. Open the site to get its snippet.</span> : null}
+                {t ? <Sparkline days={t.days} label={`${s.name}: ${t.views} views in the last ${range} days`} /> : <div className="adm-spark adm-spark-empty" />}
+                {hint ? <span className="muted adm-site-hint">{hint}</span> : null}
               </div>
             </Link>
           );
