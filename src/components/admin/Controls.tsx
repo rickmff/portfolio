@@ -191,6 +191,7 @@ const NAV: { href: string; label: string; icon: IconName }[] = [
   { href: "/admin/books", label: "Books", icon: "book" },
   { href: "/admin/posts", label: "Posts", icon: "pen" },
   { href: "/admin/harness", label: "Harness", icon: "wrench" },
+  { href: "/admin/traffic", label: "Traffic", icon: "chart" },
   { href: "/admin/settings", label: "Settings", icon: "gear" },
 ];
 

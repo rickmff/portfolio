@@ -13,11 +13,12 @@ import { SESSION_COOKIE } from "@/lib/session";
 import { SETTING_KEYS, TRANSLATED_SETTINGS, type SettingKey } from "@/lib/settings";
 import { type BookDetails, type BookHit, bookDetails, searchBooks } from "@/lib/book-lookup";
 import { saveRemoteImage, saveUpload } from "@/lib/uploads";
+import { parseDomains } from "@/lib/traffic";
 import type { Translations } from "@/db/schema";
 
 export type FormState = { error?: string; ok?: boolean } | undefined;
 
-const { projects, books, posts, settings, harness } = schema;
+const { projects, books, posts, settings, harness, sites } = schema;
 
 const optionalText = z
   .string()
@@ -319,6 +320,51 @@ export async function deleteHarnessItem(id: number) {
   await db.delete(harness).where(eq(harness.id, id));
   refreshSite();
   redirect("/admin/harness");
+}
+
+/* Traffic */
+
+const siteSchema = z.object({
+  name: z.string().trim().min(1, "required").max(120),
+  key: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9-]{1,60}$/, "Use lowercase letters, digits and dashes"),
+  domains: z
+    .string()
+    .trim()
+    .min(1, "required")
+    .transform((v) => parseDomains(v).join(", "))
+    .refine((v) => v.length > 0, "Add at least one domain"),
+  projectId: optionalInt(1, 1_000_000),
+  sort: z.coerce.number().int(),
+  removeCover: checkbox,
+});
+
+export async function saveSite(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = Number(fd.get("id")) || null;
+  try {
+    const { removeCover, ...values } = siteSchema.parse(fields(fd));
+    const cover = await saveUpload(fd.get("cover"));
+    const coverUrl = cover ?? (removeCover ? null : undefined);
+    if (id) await db.update(sites).set({ ...values, ...(coverUrl !== undefined && { coverUrl }) }).where(eq(sites.id, id));
+    else await db.insert(sites).values({ ...values, coverUrl: cover });
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath("/admin/traffic");
+  redirect("/admin/traffic");
+}
+
+export async function deleteSite(id: number) {
+  await requireAdmin();
+  await db.delete(schema.siteDays).where(eq(schema.siteDays.siteId, id));
+  await db.delete(schema.siteVisitors).where(eq(schema.siteVisitors.siteId, id));
+  await db.delete(sites).where(eq(sites.id, id));
+  revalidatePath("/admin/traffic");
+  redirect("/admin/traffic");
 }
 
 /* Settings */

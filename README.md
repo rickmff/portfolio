@@ -42,6 +42,7 @@ Projects, books and writing, with a small backoffice to manage it all.
         <li>Blog in English and Portuguese, with RSS and interactive demos inside posts.</li>
         <li>Content API at <code>/api/content</code> to publish from scripts.</li>
         <li>Sitemap, Open Graph images and <code>llms.txt</code>.</li>
+        <li>Traffic in the backoffice: page views and visitors for every site you own, from a one-line script, no cookies.</li>
         <li>An AI avatar on About that answers from the site's content (Claude, opt-in with <code>ANTHROPIC_API_KEY</code>).</li>
       </ul>
     </td>
@@ -136,6 +137,16 @@ chars, the same value locally and in Vercel) to skip the limits. Without it the 
 ## Deploy
 
 Import the repo in Vercel, add the Turso integration and a Blob store, then set the variables above. The build runs `pnpm vercel-build`: migrate, seed, then `next build`. It fails on purpose when `TURSO_DATABASE_URL` is missing.
+
+## Traffic
+
+`/admin/traffic` shows a card per site with its image, name, page views, daily visitors and a sparkline (7, 30 or 90 days). Add a site there, then paste its snippet into that site's `<head>`:
+
+```html
+<script async src="https://rickmff.com/t.js" data-site="lano"></script>
+```
+
+The script sends one beacon per page (and per client-side navigation) to `/api/hit`. A hit counts only when the page's hostname is one of the site's domains or a subdomain, and bots are skipped. Visitors are counted once a day per site from a salted hash of IP and user agent that rotates daily (`TRAFFIC_SALT`, falling back to `SESSION_SECRET`); no IP or cookie is stored. Days follow Europe/Lisbon. A site with a strict CSP must allow `https://rickmff.com` in `script-src` and `connect-src`.
 
 ## Interactive demos in posts
 

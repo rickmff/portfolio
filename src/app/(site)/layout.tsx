@@ -36,6 +36,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <PageTransition />
       <SiteHeader settings={settings} harness={harness} t={t} />
       <main>{children}</main>
+      <script async src="/t.js" data-site="portfolio" />
       <SiteFooter settings={settings} harness={harness} t={t} />
     </LocaleProvider>
   );
