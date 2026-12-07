@@ -15,6 +15,20 @@
       "when": 1795900785033,
       "tag": "0001_avatar_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796669049935,
+      "tag": "0002_traffic",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796671891086,
+      "tag": "0003_traffic_cloudflare",
+      "breakpoints": true
     }
   ]
 }

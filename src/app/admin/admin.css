@@ -1617,3 +1617,162 @@ a.adm-chip:hover {
 .adm-tr-page > .adm-lede {
   margin-top: -12px;
 }
+
+/* Traffic: one card per tracked site, with a sparkline of daily views */
+.adm-range {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--adm-hover);
+}
+.adm-range a {
+  padding: 3px 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  color: var(--adm-muted);
+  font-variant-numeric: tabular-nums;
+}
+.adm-range a[aria-current="page"] {
+  background: var(--adm-bg);
+  color: var(--adm-strong);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.adm-traffic-sum {
+  margin: -8px 0 20px;
+  font-size: 14px;
+}
+.adm-traffic {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.adm-site {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--adm-line);
+  border-radius: 10px;
+  background: var(--adm-bg);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.adm-site:hover {
+  border-color: var(--adm-line-strong);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+.adm-site-img {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  background: var(--adm-code);
+  border-bottom: 1px solid var(--adm-line);
+  overflow: hidden;
+}
+.adm-site-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 0.4s ease;
+}
+.adm-site:hover .adm-site-img img {
+  transform: scale(1.02);
+}
+.adm-site-img span {
+  font-size: 40px;
+  font-weight: 300;
+  color: var(--adm-faint);
+}
+.adm-site-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 12px;
+}
+.adm-site-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.adm-site-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.adm-site-head strong {
+  color: var(--adm-strong);
+  font-weight: 600;
+}
+.adm-site-head .mono {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adm-site-stats {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--adm-muted);
+}
+.adm-site-stats b {
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--adm-strong);
+  font-variant-numeric: tabular-nums;
+  margin-right: 4px;
+}
+.adm-site-stats .muted b {
+  color: var(--adm-text);
+}
+.adm-spark {
+  display: block;
+  width: 100%;
+  height: 56px;
+  overflow: visible;
+}
+.adm-spark-area {
+  fill: var(--adm-accent);
+  opacity: 0.1;
+}
+.adm-spark-line {
+  fill: none;
+  stroke: var(--adm-accent);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.adm-spark-dot {
+  fill: var(--adm-accent);
+}
+.adm-spark-hit {
+  fill: transparent;
+}
+.adm-spark-hit:hover {
+  fill: var(--adm-hover);
+}
+.adm-site-hint {
+  font-size: 12px;
+}
+.adm-site-new {
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 200px;
+  border-style: dashed;
+  color: var(--adm-muted);
+}
+.adm-spark-empty {
+  border-bottom: 1px dashed var(--adm-line-strong);
+}
+.adm-traffic-setup {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--adm-code);
+  color: var(--adm-text);
+}
+.adm-traffic-setup code {
+  font-size: 12px;
+}

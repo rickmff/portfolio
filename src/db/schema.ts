@@ -132,3 +132,21 @@ export const avatarUsage = sqliteTable("avatar_usage", {
   count: integer("count").notNull().default(0),
   day: varchar("day", { length: 10 }).notNull(),
 });
+
+/**
+ * Sites shown on /admin/traffic. Visits come from Cloudflare Web Analytics through each site's
+ * site tag; a site without one shows a card waiting to be connected.
+ */
+export const sites = sqliteTable("sites", {
+  id: id(),
+  name: varchar("name", { length: 120 }).notNull(),
+  domain: varchar("domain", { length: 200 }).notNull(),
+  siteTag: varchar("site_tag", { length: 64 }),
+  coverUrl: text("cover_url"),
+  /** A portfolio project whose cover the card borrows when the site has none of its own. */
+  projectId: integer("project_id"),
+  sort: integer("sort").notNull().default(0),
+  ...timestamps,
+});
+
+export type Site = typeof sites.$inferSelect;

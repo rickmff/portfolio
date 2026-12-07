@@ -29,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [settings, harness, locale] = await Promise.all([getSettings(), hasHarness(), getLocale()]);
   const t = DICTS[locale];
+  const beacon = process.env.CLOUDFLARE_BEACON_TOKEN?.trim();
   return (
     <LocaleProvider locale={locale}>
       <JsonLd graph={[personSchema(settings), websiteSchema(settings, locale)]} />
@@ -36,6 +37,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <PageTransition />
       <SiteHeader settings={settings} harness={harness} t={t} />
       <main>{children}</main>
+      {beacon ? (
+        <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: beacon })} />
+      ) : null}
       <SiteFooter settings={settings} harness={harness} t={t} />
     </LocaleProvider>
   );

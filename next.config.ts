@@ -14,13 +14,14 @@ const site = (process.env.SITE_URL ?? "").replace(/\/+$/, "");
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  // Cloudflare Web Analytics beacon (CLOUDFLARE_BEACON_TOKEN), counted on /admin/traffic.
+  `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
   "font-src 'self' data:",
   // The book page looks up a Google Books preview from the visitor's browser.
-  `connect-src 'self' https://www.googleapis.com${dev ? " ws: wss:" : ""}`,
+  `connect-src 'self' https://www.googleapis.com https://cloudflareinsights.com${dev ? " ws: wss:" : ""}`,
   // Google Books' embedded viewer, opened on the book page.
   "frame-src https://books.google.com https://www.google.com",
   "frame-ancestors 'none'",
