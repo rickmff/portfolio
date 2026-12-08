@@ -338,18 +338,18 @@ const siteSchema = z.object({
 
 export async function saveSite(_: FormState, fd: FormData): Promise<FormState> {
   await requireAdmin();
-  const id = Number(fd.get("id")) || null;
+  let id = Number(fd.get("id")) || null;
   try {
     const { removeCover, ...values } = siteSchema.parse(fields(fd));
     const cover = await saveUpload(fd.get("cover"));
     const coverUrl = cover ?? (removeCover ? null : undefined);
     if (id) await db.update(sites).set({ ...values, ...(coverUrl !== undefined && { coverUrl }) }).where(eq(sites.id, id));
-    else await db.insert(sites).values({ ...values, coverUrl: cover });
+    else [{ id }] = await db.insert(sites).values({ ...values, coverUrl: cover }).returning({ id: sites.id });
   } catch (e) {
     return fail(e);
   }
   revalidatePath("/admin/traffic");
-  redirect("/admin/traffic");
+  redirect(`/admin/traffic/${id}`);
 }
 
 export async function deleteSite(id: number) {
