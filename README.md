@@ -42,7 +42,7 @@ Projects, books and writing, with a small backoffice to manage it all.
         <li>Blog in English and Portuguese, with RSS and interactive demos inside posts.</li>
         <li>Content API at <code>/api/content</code> to publish from scripts.</li>
         <li>Sitemap, Open Graph images and <code>llms.txt</code>.</li>
-        <li>Traffic in the backoffice: page views and visits for every site you own, from Cloudflare Web Analytics.</li>
+        <li>Traffic in the backoffice: page views and visits for every site you own, from Cloudflare Web Analytics. Each site has its own page with a larger chart and its top pages, referrers, countries, devices, browsers and systems.</li>
         <li>An AI avatar on About that answers from the site's content (Claude, opt-in with <code>ANTHROPIC_API_KEY</code>).</li>
       </ul>
     </td>
