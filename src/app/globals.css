@@ -575,6 +575,43 @@ a {
 .work-grid[data-view="mobile"] .work-summary {
   display: none;
 }
+/* Where a pointer can hover, the summary waits under the title and rises into view while the
+   card is hovered or holds focus. Its lines keep their space, so the rows below never move.
+   The fade sits on the inner text, so the scroll-in entrance on .work-summary keeps working.
+   Touch screens have no hover and always show it. */
+.work-summary-text {
+  display: block;
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-summary-text {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(4px);
+    transition:
+      opacity 0.35s var(--ease-soft),
+      transform 0.45s var(--ease),
+      filter 0.35s var(--ease-soft);
+  }
+  .work-card:hover .work-summary-text,
+  .work-card:focus-within .work-summary-text {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition:
+      opacity 0.6s var(--ease-soft) 0.08s,
+      transform 0.9s var(--ease) 0.08s,
+      filter 0.6s var(--ease-soft) 0.08s;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  .work-summary-text,
+  .work-card:hover .work-summary-text,
+  .work-card:focus-within .work-summary-text {
+    transform: none;
+    filter: none;
+    transition: opacity 0.2s linear;
+  }
+}
 
 /* Bookshelf */
 .shelves {
