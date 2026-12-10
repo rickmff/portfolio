@@ -41,7 +41,7 @@ export default async function Home() {
   return (
     <>
       <section className="wrap hero">
-        <HeroWater />
+        <HeroWater src="/hero/lake.webp" />
         <HalloweenBats /> {/* seasonal:halloween */}
         <NatalSnow /> {/* seasonal:natal */}
         <h1 className="sr-only">
