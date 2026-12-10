@@ -252,7 +252,11 @@ function WorkCard({
         <Link href={`/work/${p.slug}`}>{p.title}</Link>
         <span>{p.year}</span>
       </div>
-      {p.summary ? <p className="work-summary">{p.summary}</p> : null}
+      {p.summary ? (
+        <p className="work-summary">
+          <span className="work-summary-text">{p.summary}</span>
+        </p>
+      ) : null}
     </div>
   );
 }
