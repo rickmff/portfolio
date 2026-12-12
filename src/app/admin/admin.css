@@ -1776,3 +1776,148 @@ a.adm-chip:hover {
 .adm-traffic-setup code {
   font-size: 12px;
 }
+
+/* Traffic: one site's page, with a larger chart and the top pages, referrers and audience */
+.adm-detail-crumbs {
+  margin-bottom: 12px;
+}
+.adm-detail-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.adm-detail-title a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+.adm-detail-title a:hover {
+  color: var(--adm-text);
+}
+.adm-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.adm-stats > div {
+  padding: 12px 14px;
+  border: 1px solid var(--adm-line);
+  border-radius: 10px;
+}
+.adm-stats dt {
+  font-size: 12px;
+  color: var(--adm-muted);
+}
+.adm-stats dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  color: var(--adm-strong);
+  font-variant-numeric: tabular-nums;
+}
+.adm-chart {
+  margin: 0 0 24px;
+  padding: 14px 16px 10px;
+  border: 1px solid var(--adm-line);
+  border-radius: 10px;
+}
+.adm-chart svg {
+  display: block;
+  width: 100%;
+  height: 220px;
+  overflow: visible;
+}
+.adm-chart-legend {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+.adm-chart-legend .mono {
+  margin-left: auto;
+}
+.adm-chart-key::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 2px;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: var(--adm-accent);
+}
+.adm-chart-key.visits::before {
+  background: var(--adm-muted);
+}
+.adm-chart-grid {
+  stroke: var(--adm-line);
+  stroke-dasharray: 3 4;
+}
+.adm-chart-visits {
+  fill: none;
+  stroke: var(--adm-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+}
+.adm-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 11px;
+}
+.adm-breakdowns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+.adm-breakdown {
+  padding: 14px 16px;
+  border: 1px solid var(--adm-line);
+  border-radius: 10px;
+}
+.adm-breakdown h2 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--adm-strong);
+}
+.adm-breakdown p {
+  margin: 0;
+  font-size: 13px;
+}
+.adm-breakdown ol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.adm-breakdown li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 8px;
+  font-size: 13px;
+  isolation: isolate;
+}
+.adm-breakdown li::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  width: var(--share);
+  border-radius: 5px;
+  background: var(--adm-hover);
+}
+.adm-breakdown-key {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

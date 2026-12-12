@@ -9,7 +9,7 @@ import { RANGES, type Range, analyticsConfig, siteTraffic } from "@/lib/traffic"
 const number = new Intl.NumberFormat("en");
 
 function change(now: number, before: number) {
-  if (before === 0) return now > 0 ? { text: "new", tone: "green" } : null;
+  if (before === 0) return null;
   const pct = Math.round(((now - before) / before) * 100);
   return { text: `${pct > 0 ? "+" : ""}${pct}%`, tone: pct > 0 ? "green" : pct < 0 ? "red" : "" };
 }
