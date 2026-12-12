@@ -41,7 +41,6 @@
 
 body {
   margin: 0;
-  overflow-x: clip;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
@@ -151,27 +150,8 @@ a {
 
 /* Hero */
 .hero {
-  position: relative;
-  isolation: isolate;
   padding-block: 200px var(--section-gap);
   text-align: center;
-}
-/* The painted pond (src/components/HeroWater.tsx): full bleed, behind the words, fades in once drawn. */
-.hero-water {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 100vw;
-  height: 100%;
-  translate: -50% 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.8s var(--ease) 0.2s;
-}
-.hero-water.is-on {
-  opacity: 1;
 }
 .hero-lines {
   margin: 32px auto 0;
