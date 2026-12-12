@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "@/components/LocaleLink";
 import { BookShelf } from "@/components/BookShelf";
 import { HeroLines } from "@/components/HeroLines";
-import { HeroWater } from "@/components/HeroWater";
 import { WorkGallery } from "@/components/WorkGallery";
 import { ScrollCue } from "@/components/ScrollCue";
 import { HideAtTop } from "@/components/HideAtTop";
@@ -41,7 +40,6 @@ export default async function Home() {
   return (
     <>
       <section className="wrap hero">
-        <HeroWater src="/hero/lake.webp" />
         <HalloweenBats /> {/* seasonal:halloween */}
         <NatalSnow /> {/* seasonal:natal */}
         <h1 className="sr-only">
