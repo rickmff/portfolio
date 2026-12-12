@@ -248,15 +248,13 @@ function WorkCard({
         </svg>
       </button>
       </div>
-      <div className="work-meta">
-        <Link href={`/work/${p.slug}`}>{p.title}</Link>
-        <span>{p.year}</span>
+      <div className="work-info">
+        <div className="work-meta">
+          <Link href={`/work/${p.slug}`}>{p.title}</Link>
+          <span>{p.year}</span>
+        </div>
+        {p.summary ? <p className="work-summary">{p.summary}</p> : null}
       </div>
-      {p.summary ? (
-        <p className="work-summary">
-          <span className="work-summary-text">{p.summary}</span>
-        </p>
-      ) : null}
     </div>
   );
 }
