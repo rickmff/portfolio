@@ -11,6 +11,7 @@ type Props = {
   ink: string;
   coverUrl: string | null;
   thickness: number;
+  rating?: number | null;
 };
 
 const REST = { x: -6, y: -28 };
@@ -20,11 +21,10 @@ const clampX = (x: number) => Math.max(-40, Math.min(40, x));
  * A CSS 3D book: six faces, no WebGL, so it costs nothing to load and paints with the page.
  * Drag (or arrow keys) turns it, a flick keeps it spinning with friction, double-click resets.
  */
-export function Book3D({ title, author, color, ink, coverUrl, thickness }: Props) {
+export function Book3D({ title, author, color, ink, coverUrl, thickness, rating }: Props) {
   const t = useDict();
   const stage = useRef<HTMLDivElement>(null);
   const book = useRef<HTMLDivElement>(null);
-  const hint = useRef<HTMLParagraphElement>(null);
   const depth = Math.round(Math.min(72, Math.max(22, thickness * 1.3)));
 
   useEffect(() => {
@@ -94,8 +94,6 @@ export function Book3D({ title, author, color, ink, coverUrl, thickness }: Props
       }
     };
 
-    const seen = () => hint.current?.classList.add("is-hidden");
-
     const down = (e: PointerEvent) => {
       if (e.button !== 0) return;
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
@@ -103,7 +101,6 @@ export function Book3D({ title, author, color, ink, coverUrl, thickness }: Props
       vel = { x: 0, y: 0 };
       el.setPointerCapture(e.pointerId);
       el.classList.add("is-dragging");
-      seen();
       if (!reduced) tiltTo = { x: 0, y: 0, lift: 4 };
       run();
     };
@@ -145,7 +142,6 @@ export function Book3D({ title, author, color, ink, coverUrl, thickness }: Props
       const step = { ArrowLeft: [0, -20], ArrowRight: [0, 20], ArrowUp: [12, 0], ArrowDown: [-12, 0] }[e.key];
       if (step) {
         e.preventDefault();
-        seen();
         goTo(clampX((target ?? rot).x + step[0]), (target ?? rot).y + step[1]);
       } else if (e.key === "Home" || e.key === "Escape") {
         goTo(REST.x, REST.y);
@@ -218,9 +214,12 @@ export function Book3D({ title, author, color, ink, coverUrl, thickness }: Props
         </div>
         <div className="b3d-floor" aria-hidden />
       </div>
-      <p ref={hint} className="b3d-hint" aria-hidden>
-        {t.books.dragHint}
-      </p>
+      {rating ? (
+        <p className="b3d-rating" aria-label={`${rating}/5`}>
+          {"●".repeat(rating)}
+          {"○".repeat(5 - rating)}
+        </p>
+      ) : null}
     </div>
   );
 }

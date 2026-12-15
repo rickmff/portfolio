@@ -65,10 +65,10 @@ export default async function BookPage({ params }: Props) {
           ink={b.ink}
           coverUrl={b.coverUrl}
           thickness={b.thickness}
+          rating={b.rating}
         />
         <p className="eyebrow" style={{ margin: "28px 0 0" }}>
           {statusLabel(b, t)}
-          {b.rating ? ` · ${"●".repeat(b.rating)}${"○".repeat(5 - b.rating)}` : ""}
         </p>
         <h1>{b.title}</h1>
         <p className="muted" style={{ margin: "12px 0 0" }}>{b.author}</p>
