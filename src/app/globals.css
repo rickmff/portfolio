@@ -2653,17 +2653,11 @@ button.book-read {
   transform: scale(calc(1 - var(--lift, 0) * 0.012));
   opacity: calc(1 - var(--lift, 0) * 0.035);
 }
-.b3d-hint {
+.b3d-rating {
   margin: 4px 0 0;
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--faint, var(--muted));
-  transition: opacity 0.6s var(--ease);
-}
-.b3d-hint.is-hidden {
-  opacity: 0;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  color: var(--muted);
 }
 @media (max-width: 600px) {
   .b3d {
