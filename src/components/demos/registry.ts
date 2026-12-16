@@ -17,6 +17,9 @@ export const DEMOS = [
   { id: "gap-cursor", title: "Hover through the gap", description: "A cursor runs down two menus; one loses the hover between links." },
   { id: "gap-click", title: "Clicks in the gap", description: "Click between links and see which clicks land, with hit areas shown." },
   { id: "gap-padding", title: "Gap, padding or ::before", description: "Three ways to space a menu and what each does to the hit area." },
+  { id: "corner-pair", title: "Nested corners", description: "Two cards, same outer radius; only one inner corner fits." },
+  { id: "corner-slider", title: "Padding vs inner radius", description: "Drag the padding and watch the corner circles share a center or not." },
+  { id: "corner-ui", title: "Corners in real UI", description: "A card, tabs and a search field with the same or the concentric inner radius." },
 ] as const;
 
 export type DemoId = (typeof DEMOS)[number]["id"];
