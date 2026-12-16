@@ -3601,3 +3601,191 @@ button.book-read {
     opacity: 0;
   }
 }
+.demo-corner {
+  --R: 28px;
+  --p: 14px;
+  --r: 14px;
+  position: relative;
+  height: 168px;
+  padding: var(--p);
+  border-radius: var(--R);
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--line);
+  overflow: hidden;
+  transition:
+    padding 0.6s var(--ease),
+    border-radius 0.6s var(--ease);
+}
+.demo-corner-in {
+  height: 100%;
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--ink) 9%, var(--bg));
+  transition: border-radius 0.9s var(--ease);
+}
+.demo-corner-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  outline: 1px dashed var(--accent);
+  transition:
+    opacity 0.5s var(--ease-soft),
+    left 0.6s var(--ease),
+    top 0.6s var(--ease),
+    width 0.9s var(--ease),
+    height 0.9s var(--ease);
+}
+.demo-corner-ring.is-outer {
+  left: 0;
+  top: 0;
+  width: calc(var(--R) * 2);
+  height: calc(var(--R) * 2);
+}
+.demo-corner-ring.is-inner {
+  left: var(--p);
+  top: var(--p);
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  outline-style: solid;
+}
+.demo-corner.show-guides .demo-corner-ring {
+  opacity: 1;
+}
+.demo-corner-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 320px);
+  justify-content: center;
+}
+.demo-corner-stage .demo-corner {
+  height: 200px;
+}
+.demo-corner-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 320px;
+  margin: 18px auto 2px;
+}
+.demo-range {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+.demo-corner-label {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+.demo-corner-math {
+  display: flex;
+  gap: 12px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: pre;
+}
+.demo-corner-math span:last-child {
+  color: var(--ink);
+}
+.demo-corner-ui {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 240px);
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+  padding: 6px 0 4px;
+}
+.demo-ui-card,
+.demo-ui-tabs,
+.demo-ui-search {
+  padding: var(--p);
+  border-radius: var(--R);
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.demo-ui-img {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--ink) 6%, var(--bg)), color-mix(in srgb, var(--ink) 18%, var(--bg)));
+  transition: border-radius 0.9s var(--ease);
+}
+.demo-ui-lines {
+  display: grid;
+  gap: 8px;
+  padding: 12px 6px 6px;
+}
+.demo-ui-lines span {
+  height: 7px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 9%, var(--bg));
+}
+.demo-ui-lines span:last-child {
+  width: 60%;
+}
+.demo-ui-stack {
+  display: grid;
+  gap: 20px;
+}
+.demo-ui-tabs {
+  display: flex;
+  gap: 2px;
+}
+.demo-ui-tabs button {
+  flex: 1;
+  font: inherit;
+  font-size: 12px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r);
+  padding: 7px 8px;
+  cursor: pointer;
+  transition:
+    color 0.3s var(--ease),
+    background-color 0.3s var(--ease),
+    border-radius 0.9s var(--ease);
+}
+.demo-ui-tabs button[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--ink);
+}
+.demo-ui-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.demo-ui-field {
+  flex: 1;
+  padding-inline: 8px;
+  font-size: 13px;
+  color: var(--faint);
+}
+.demo-ui-go {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r);
+  color: var(--bg);
+  background: var(--ink);
+  transition: border-radius 0.9s var(--ease);
+}
+@media (max-width: 520px) {
+  .demo-corner-ui {
+    grid-template-columns: minmax(0, 240px);
+  }
+  .demo-corner {
+    height: 132px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-corner,
+  .demo-corner-in,
+  .demo-corner-ring,
+  .demo-ui-img,
+  .demo-ui-tabs button,
+  .demo-ui-go {
+    transition: opacity 0.2s linear;
+  }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { isDemoId } from "./registry";
+import { CornerPair, CornerSlider, CornerUi } from "./Corners";
 import { GapClick, GapCursor, GapPadding } from "./NavGap";
 import { TabularDigits, TabularInline, TabularMono, TabularTable, TabularTimer } from "./TabularNums";
 
@@ -24,5 +25,11 @@ export function Demo({ name }: { name: string }) {
       return <GapClick />;
     case "gap-padding":
       return <GapPadding />;
+    case "corner-pair":
+      return <CornerPair />;
+    case "corner-slider":
+      return <CornerSlider />;
+    case "corner-ui":
+      return <CornerUi />;
   }
 }
