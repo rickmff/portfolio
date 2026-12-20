@@ -1137,6 +1137,16 @@ a:hover .arrow[data-dir="out"] {
 .post-peek-banner img {
   object-fit: cover;
 }
+.post-peek-clip {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.post-peek-clip video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .post-peek-body {
   display: flex;
   flex-direction: column;

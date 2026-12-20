@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { Post } from "@/db/schema";
 import type { Dict } from "@/lib/i18n/dict";
 import { readingMinutes } from "@/lib/markdown";
+import { peekVideo } from "@/lib/blog-peek";
 import { PostLink } from "./PostLink";
 
 export function WritingList({ posts, t }: { posts: Post[]; t: Dict }) {
@@ -28,6 +29,7 @@ export function WritingList({ posts, t }: { posts: Post[]; t: Dict }) {
                 title={p.title}
                 month={month.format(p.publishedAt!)}
                 banner={p.bannerUrl}
+                video={peekVideo(p.slug, t.intl)}
                 meta={`${t.blog.minRead(readingMinutes(p.body))} · ${day.format(p.publishedAt!)}`}
                 excerpt={p.excerpt}
               />
