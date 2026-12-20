@@ -115,11 +115,13 @@
   display: none;
 }
 
-/* Skier: a cartoon squirrel in a Santa hat skis across the bottom of the screen every ~half minute.
-   Fixed and click-through, above the snow, gone under reduced motion. The four image layers share
-   one box and each turns around its own joint (percentages of that box). Two clocks drive it:
-   - the push (--nt-push): the squirrel crouches and leans on its poles, then rises; the tail and
-     pompom follow a beat later, the scarf ends flap all the time;
+/* Skier: a cartoon squirrel in a Santa hat skis across the bottom of the screen as the page loads,
+   then every 20s (14s on phones). Fixed and click-through, above the snow, gone under reduced
+   motion. The six image layers share one box and each turns around its own joint (percentages of
+   that box). Two clocks drive it:
+   - the push (--nt-push): both arms reach forward, plant the poles and push back while the
+     squirrel crouches, leans and rises; the tail and pompom follow a beat later, the scarf ends
+     flap all the time;
    - the run (--nt-run, same length and delay as the crossing): one hop near the middle of the
      screen with a crouch, a stretch, a nose-up float, a squash on landing and a burst of snow. The
      ground shadow shrinks while airborne and the ski spray stops. Every run-clock keyframe uses
@@ -139,17 +141,17 @@
   }
 }
 .nt-skier-run {
-  --nt-run: 28s;
-  --nt-push: 1.1s;
+  --nt-run: 20s;
+  --nt-push: 0.9s;
   position: absolute;
   left: 0;
   bottom: 4px;
   width: 66px;
-  animation: nt-ski var(--nt-run) linear 3s infinite both;
+  animation: nt-ski var(--nt-run) linear 0.3s infinite both;
 }
 .nt-air {
   transform-origin: 53.5% 98%;
-  animation: nt-hop var(--nt-run) linear 3s infinite both;
+  animation: nt-hop var(--nt-run) linear 0.3s infinite both;
 }
 .nt-sq {
   position: relative;
@@ -170,14 +172,25 @@
   transform-origin: 32% 79.4%;
 }
 .nt-sq-tail-hop {
-  animation: nt-tail-hop var(--nt-run) linear 3s infinite both;
+  animation: nt-tail-hop var(--nt-run) linear 0.3s infinite both;
 }
 .nt-sq-tail {
   background-image: url("/seasonal/natal/squirrel-tail.webp");
-  animation: nt-tail var(--nt-push) var(--ease-soft) -0.25s infinite;
+  animation: nt-tail var(--nt-push) var(--ease-soft) -0.2s infinite;
 }
 .nt-sq-body {
   background-image: url("/seasonal/natal/squirrel-body.webp");
+}
+.nt-sq-arm {
+  animation: nt-pole var(--nt-push) var(--ease-soft) infinite;
+}
+.nt-sq-arm-near {
+  background-image: url("/seasonal/natal/squirrel-armnear.webp");
+  transform-origin: 55.4% 61.2%;
+}
+.nt-sq-arm-far {
+  background-image: url("/seasonal/natal/squirrel-armfar.webp");
+  transform-origin: 69.5% 58.5%;
 }
 .nt-sq-scarf {
   background-image: url("/seasonal/natal/squirrel-scarf.webp");
@@ -189,11 +202,11 @@
   transform-origin: 49.7% 8.1%;
 }
 .nt-sq-pom-hop {
-  animation: nt-pom-hop var(--nt-run) linear 3s infinite both;
+  animation: nt-pom-hop var(--nt-run) linear 0.3s infinite both;
 }
 .nt-sq-pom {
   background-image: url("/seasonal/natal/squirrel-pom.webp");
-  animation: nt-pom var(--nt-push) var(--ease-soft) -0.4s infinite;
+  animation: nt-pom var(--nt-push) var(--ease-soft) -0.32s infinite;
 }
 .nt-shadow {
   position: absolute;
@@ -203,7 +216,7 @@
   height: 10%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgb(40 52 70 / 0.24), rgb(40 52 70 / 0));
-  animation: nt-shadow var(--nt-run) linear 3s infinite both;
+  animation: nt-shadow var(--nt-run) linear 0.3s infinite both;
 }
 .nt-spray,
 .nt-land {
@@ -211,7 +224,7 @@
   inset: 0;
 }
 .nt-spray {
-  animation: nt-spray var(--nt-run) linear 3s infinite both;
+  animation: nt-spray var(--nt-run) linear 0.3s infinite both;
 }
 .nt-puff,
 .nt-chunk {
@@ -244,7 +257,7 @@
   top: 88%;
   width: 10%;
   opacity: 0;
-  animation: nt-land var(--nt-run) linear 3s infinite both;
+  animation: nt-land var(--nt-run) linear 0.3s infinite both;
 }
 .nt-chunk:nth-child(1) {
   --dx: -16px;
@@ -271,7 +284,7 @@
 
 @media (max-width: 640px) {
   .nt-skier-run {
-    --nt-run: 18s;
+    --nt-run: 14s;
     width: 50px;
   }
 }
@@ -280,50 +293,50 @@
   from {
     translate: -90px 0;
   }
-  55%,
+  36%,
   to {
     translate: calc(100vw + 20px) 0;
   }
 }
 @keyframes nt-hop {
   0%,
-  26.4% {
+  16.2% {
     translate: 0 0;
     rotate: 0deg;
     scale: 1;
     animation-timing-function: var(--ease-soft);
   }
-  27.2% {
+  17.2% {
     translate: 0 0;
     rotate: 4deg;
     scale: 1.08 0.84;
     animation-timing-function: cubic-bezier(0.2, 0.75, 0.4, 1);
   }
-  28.6% {
+  19% {
     translate: 0 -64%;
     rotate: -11deg;
     scale: 0.96 1.06;
     animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.45);
   }
-  30% {
+  20.8% {
     translate: 0 0;
     rotate: 5deg;
     scale: 1;
     animation-timing-function: ease-out;
   }
-  30.5% {
+  21.4% {
     translate: 0 0;
     rotate: 2deg;
     scale: 1.1 0.82;
     animation-timing-function: var(--ease-soft);
   }
-  31.6% {
+  22.6% {
     translate: 0 0;
     rotate: -1.5deg;
     scale: 0.98 1.04;
     animation-timing-function: var(--ease-soft);
   }
-  32.6%,
+  23.8%,
   100% {
     translate: 0 0;
     rotate: 0deg;
@@ -332,17 +345,17 @@
 }
 @keyframes nt-shadow {
   0%,
-  27.2% {
+  17.2% {
     scale: 1;
     opacity: 1;
     animation-timing-function: cubic-bezier(0.2, 0.75, 0.4, 1);
   }
-  28.6% {
+  19% {
     scale: 0.5;
     opacity: 0.4;
     animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.45);
   }
-  30%,
+  20.8%,
   100% {
     scale: 1;
     opacity: 1;
@@ -350,32 +363,32 @@
 }
 @keyframes nt-spray {
   0%,
-  27.4% {
+  17.4% {
     opacity: 1;
   }
-  27.7%,
-  29.9% {
+  17.8%,
+  20.7% {
     opacity: 0;
   }
-  30.3%,
+  21.1%,
   100% {
     opacity: 1;
   }
 }
 @keyframes nt-land {
   0%,
-  29.9% {
+  20.7% {
     opacity: 0;
     translate: 0 0;
     scale: 0.4;
   }
-  30% {
+  20.8% {
     opacity: 1;
     translate: 0 0;
     scale: 0.6;
     animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
   }
-  32.6% {
+  24% {
     opacity: 0;
     translate: var(--dx) var(--dy);
     scale: 1.3;
@@ -386,58 +399,58 @@
 }
 @keyframes nt-tail-hop {
   0%,
-  26.6% {
+  16.4% {
     rotate: 0deg;
     animation-timing-function: var(--ease-soft);
   }
-  27.4% {
+  17.4% {
     rotate: 7deg;
   }
-  28.8% {
+  19.2% {
     rotate: -16deg;
     animation-timing-function: var(--ease-soft);
   }
-  30% {
+  20.8% {
     rotate: -5deg;
   }
-  30.8% {
+  21.8% {
     rotate: 13deg;
     animation-timing-function: var(--ease-soft);
   }
-  32% {
+  23% {
     rotate: -5deg;
     animation-timing-function: var(--ease-soft);
   }
-  33.2%,
+  24.4%,
   100% {
     rotate: 0deg;
   }
 }
 @keyframes nt-pom-hop {
   0%,
-  27.4% {
+  17.4% {
     rotate: 0deg;
     animation-timing-function: var(--ease-soft);
   }
-  28.6% {
+  19% {
     rotate: 20deg;
   }
-  30% {
+  20.8% {
     rotate: -6deg;
   }
-  30.8% {
+  21.8% {
     rotate: -30deg;
     animation-timing-function: var(--ease-soft);
   }
-  32% {
+  23% {
     rotate: 14deg;
     animation-timing-function: var(--ease-soft);
   }
-  33.4% {
+  24.4% {
     rotate: -5deg;
     animation-timing-function: var(--ease-soft);
   }
-  34.4%,
+  25.6%,
   100% {
     rotate: 0deg;
   }
@@ -458,6 +471,25 @@
     translate: 3% -2%;
     rotate: -1.5deg;
     scale: 0.99 1.03;
+  }
+}
+@keyframes nt-pole {
+  0%,
+  100% {
+    translate: 0 -4.5%;
+    rotate: -13deg;
+  }
+  30% {
+    translate: 0 0;
+    rotate: -5deg;
+  }
+  58% {
+    translate: 0 0;
+    rotate: 12deg;
+  }
+  78% {
+    translate: 0 -1%;
+    rotate: 3deg;
   }
 }
 @keyframes nt-tail {
