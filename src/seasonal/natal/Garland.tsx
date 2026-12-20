@@ -196,7 +196,7 @@ vec4 c9(vec2 p, vec2 at, vec2 dir, float id, float size, vec4 col) {
   float ph = hash(id) * 6.2832;
   float slow = 0.5 + 0.5 * sin(uTime * (0.35 + 0.5 * hash(id + 2.0)) + ph);
   float flick = noise(vec2(uTime * 6.0, id * 3.1));
-  float on = mix(0.42, 1.0, smoothstep(0.15, 0.7, slow)) * (0.93 + 0.07 * flick);
+  float on = mix(0.62, 1.0, smoothstep(0.15, 0.75, slow)) * (0.95 + 0.05 * flick);
 
   vec2 g = l - vec2(0.0, 8.2);
   float lo = clamp(-g.y / 5.2, 0.0, 1.0);
@@ -205,31 +205,31 @@ vec4 c9(vec2 p, vec2 at, vec2 dir, float id, float size, vec4 col) {
   float glass = length(vec2(g.x / max(w, 0.4), g.y / (g.y < 0.0 ? 5.2 : 5.6))) - 1.0;
 
   float hd = length((l - vec2(0.0, 8.0)) / vec2(1.0, 1.15));
-  col = over(paint(vec3(1.0, 0.74, 0.22), exp(-hd * hd / 160.0) * 0.32 * on), col);
-  col = over(paint(vec3(1.0, 0.82, 0.38), exp(-hd * hd / 30.0) * 0.42 * on), col);
+  col = over(paint(vec3(1.0, 0.9, 0.58), exp(-hd * hd / 130.0) * 0.16 * on), col);
+  col = over(paint(vec3(1.0, 0.94, 0.72), exp(-hd * hd / 26.0) * 0.26 * on), col);
 
   float cy = l.y - 1.2;
   float socket = max(abs(l.x) - (1.85 - cy * 0.05), abs(cy) - 2.2);
   socket = min(socket, length(vec2(l.x, l.y + 1.0)) - 1.0);
   float cyl = 1.0 - abs(l.x) / 1.9;
-  vec3 sc = vec3(0.09, 0.17, 0.12) * (0.55 + 0.9 * smoothstep(0.2, 1.0, cyl) * smoothstep(1.4, -0.6, l.x));
+  vec3 sc = vec3(0.2, 0.26, 0.22) * (0.55 + 0.9 * smoothstep(0.2, 1.0, cyl) * smoothstep(1.4, -0.6, l.x));
   sc *= 0.82 + 0.18 * step(0.45, fract(l.y * 1.1));
-  sc += vec3(1.0, 0.75, 0.3) * 0.18 * on * smoothstep(1.0, 3.4, l.y);
+  sc += vec3(1.0, 0.9, 0.6) * 0.12 * on * smoothstep(1.0, 3.4, l.y);
   col = over(paint(sc, fill(socket * size)), col);
 
   if (glass < 0.15) {
     float rr = clamp(glass + 1.0, 0.0, 1.0);
     float core = exp(-dot(g - vec2(0.0, -0.6), g - vec2(0.0, -0.6)) / 3.2);
-    vec3 amber = vec3(0.98, 0.6, 0.14);
-    vec3 warm = vec3(1.0, 0.82, 0.36);
-    vec3 hot = vec3(1.0, 0.97, 0.84);
+    vec3 amber = vec3(0.98, 0.84, 0.52);
+    vec3 warm = vec3(1.0, 0.94, 0.74);
+    vec3 hot = vec3(1.0, 0.99, 0.94);
     vec3 lit = mix(warm, amber, smoothstep(0.35, 1.0, rr));
     lit = mix(lit, hot, core * 0.85);
-    vec3 off = mix(vec3(0.95, 0.78, 0.45), vec3(0.78, 0.52, 0.18), rr);
+    vec3 off = mix(vec3(0.97, 0.93, 0.82), vec3(0.88, 0.78, 0.56), rr);
     vec3 body = mix(off, lit, on);
-    body *= 1.0 - 0.22 * smoothstep(0.75, 1.0, rr) * (0.6 + 0.4 * step(0.0, g.x));
+    body *= 1.0 - 0.13 * smoothstep(0.75, 1.0, rr) * (0.6 + 0.4 * step(0.0, g.x));
     float fil = smoothstep(0.32, 0.0, abs(g.x - 0.45 * sin(g.y * 4.0))) * step(abs(g.y + 0.6), 1.3);
-    body = mix(body, vec3(1.0), fil * 0.7 * on);
+    body = mix(body, vec3(1.0, 0.86, 0.5), fil * 0.45 * on);
     float spec = smoothstep(0.9, 0.0, length((g - vec2(-1.3, -1.1)) / vec2(0.55, 1.9)));
     float spec2 = smoothstep(0.6, 0.0, length((g - vec2(1.4, 2.4)) / vec2(0.35, 0.8)));
     body = mix(body, vec3(1.0), spec * 0.75 + spec2 * 0.3);
@@ -238,11 +238,15 @@ vec4 c9(vec2 p, vec2 at, vec2 dir, float id, float size, vec4 col) {
   return col;
 }
 
+float kink(float s, float seed) {
+  return (noise(vec2(s * 0.018, seed)) - 0.5) * 9.0 * uScale + (noise(vec2(s * 0.07, seed + 3.0)) - 0.5) * 2.5 * uScale;
+}
+
 vec4 wire(float dy, float s, vec4 col) {
   float ph = s * 0.5;
-  float o = 0.85 * uScale * sin(ph);
-  float th = 0.62 * uScale;
-  vec3 w = vec3(0.07, 0.14, 0.1);
+  float o = 0.6 * uScale * sin(ph);
+  float th = 0.42 * uScale;
+  vec3 w = vec3(0.2, 0.25, 0.22);
   float back = fill(abs(dy + o) - th);
   float front = fill(abs(dy - o) - th);
   float hl1 = smoothstep(th, 0.0, abs(dy + o + th * 0.45));
@@ -276,19 +280,22 @@ void main() {
     vec2 nm = down(tg);
     vec2 l = vec2(t * len, dot(p - pt, nm));
     if (uLights > 0.5) {
-      col = wire(l.y, l.x, col);
-      float sp = 40.0 * uScale;
+      float fk = float(k) * 5.3;
+      col = wire(l.y - kink(l.x, fk), l.x, col);
+      float sp = 42.0 * uScale;
       float N = max(2.0, floor(len / sp));
       float base = floor(t * N);
       for (int j = -2; j <= 2; j++) {
         float li = base + float(j);
         if (li < 0.0 || li >= N) continue;
-        float ti = (li + 0.5) / N;
-        vec2 ni = down(normalize(bezd(a, b, c, ti)));
         float id = li + float(k) * 7.0;
-        float sw = 0.12 * sin(uTime * 0.9 + id);
-        vec2 dir = normalize(mix(ni, vec2(0.0, 1.0), 0.6) + vec2(sw + (hash(id) - 0.5) * 0.25, 0.0));
-        col = c9(p, bez(a, b, c, ti), dir, id, 1.45 * uScale, col);
+        float ti = (li + 0.5 + (hash(id + 11.0) - 0.5) * 0.7) / N;
+        vec2 ni = down(normalize(bezd(a, b, c, ti)));
+        vec2 at = bez(a, b, c, ti) + ni * kink(ti * len, fk);
+        float tilt = (hash(id + 3.0) - 0.5) * 1.3 + 0.1 * sin(uTime * 0.7 + id);
+        vec2 hang = normalize(mix(ni, vec2(0.0, 1.0), 0.45 + 0.35 * hash(id + 6.0)));
+        vec2 dir = vec2(hang.x * cos(tilt) - hang.y * sin(tilt), hang.x * sin(tilt) + hang.y * cos(tilt));
+        col = c9(p, at, dir, id, (0.95 + 0.3 * hash(id + 5.0)) * uScale, col);
       }
       continue;
     }
@@ -355,12 +362,18 @@ void main() {
     float dist = length(q);
     if (uLights > 0.5 && dist < R + 30.0) {
       float ang = atan(-q.x, -q.y);
-      col = wire(dist - R, ang * R, col);
-      for (int i = 0; i < 8; i++) {
-        float a = (float(i) + 0.5) / 8.0 * 6.2832 - 3.1416;
+      float Ra = R + 1.4 * sin(2.0 * ang + 0.8) + 0.9 * sin(3.0 * ang - 1.3);
+      col = wire(dist - Ra, ang * R, col);
+      float angs[6] = float[6](-2.55, -1.62, -0.42, 0.55, 1.48, 2.42);
+      for (int i = 0; i < 6; i++) {
+        float a = angs[i];
         vec2 out_ = vec2(-sin(a), -cos(a));
-        vec2 dir = normalize(out_ * 0.55 + vec2(0.0, 0.75));
-        col = c9(p, wc + out_ * R, dir, float(i) + 40.0, 0.72, col);
+        float Rb = R + 1.4 * sin(2.0 * a + 0.8) + 0.9 * sin(3.0 * a - 1.3);
+        float id = float(i) + 40.0;
+        float tilt = (hash(id + 3.0) - 0.5) * 1.1;
+        vec2 hang = normalize(out_ * 0.6 + vec2(0.0, 0.7));
+        vec2 dir = vec2(hang.x * cos(tilt) - hang.y * sin(tilt), hang.x * sin(tilt) + hang.y * cos(tilt));
+        col = c9(p, wc + out_ * Rb, dir, id, 0.62 + 0.14 * hash(id + 5.0), col);
       }
     } else if (uLights < 0.5 && dist < R + 26.0) {
       float r = R * 0.235;
@@ -424,7 +437,7 @@ function layout(w: number) {
     const xl = Math.max(10, bl - 8), xr = Math.min(w - 10, nr + 8);
     return {
       scale: 0.72,
-      points: [xl * 0.5, y0, 0, 30, -6, 64, xl + 6, y0, w / 2, 36, xr - 6, y0, xr + (w - xr) * 0.5, y0, w, 30, w + 6, 70],
+      points: [xl * 0.5, y0, 0, 22, -6, 46, xl + 6, y0, w * 0.4, 38, xr - 6, y0, xr + (w - xr) * 0.5, y0, w, 36, w + 6, 78],
       hang: [-1, -1, -1, 0.3, 0.5, 0.7, -1, -1, -1],
       bows: [-1, -1, 0.04, 0.96, -1, -1],
       wreath,
@@ -432,10 +445,10 @@ function layout(w: number) {
   }
   const xl = bl - 22, xr = nr + 14;
   const m0 = br + 14, m1 = nl - 18;
-  const mid = m1 - m0 > 160 ? [m0, y0, (m0 + m1) / 2, Math.min(150, (m1 - m0) * 0.42), m1, y0] : [0, 0, 0, 0, 0, 0];
+  const mid = m1 - m0 > 160 ? [m0, y0, m0 + (m1 - m0) * 0.36, Math.min(150, (m1 - m0) * 0.4), m1, y0] : [0, 0, 0, 0, 0, 0];
   return {
     scale: 1,
-    points: [xl, y0, xl * 0.6, 128, -4, 138, ...mid, xr, y0, xr + (w - xr) * 0.4, 150, w + 4, 170],
+    points: [xl, y0, xl * 0.75, 92, -4, 98, ...mid, xr, y0, xr + (w - xr) * 0.22, 172, w + 4, 186],
     hang: [0.55, 0.8, -1, 0.28, 0.5, 0.72, 0.5, 0.78, -1],
     bows: [0.05, -1, 0.05, 0.95, 0.05, -1],
     wreath,
