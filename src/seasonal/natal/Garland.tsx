@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { HOLIDAY } from "./config";
+import { GARLAND_STYLE, HOLIDAY } from "./config";
 
 /*
  * A pine garland hung in swags across the top of the page, drawn by one WebGL2 fragment shader:
@@ -25,6 +25,7 @@ uniform vec2 uP[9];
 uniform vec3 uHang[3];
 uniform vec2 uBows[3];
 uniform vec3 uWreath;
+uniform float uLights;
 uniform vec3 uPine;
 uniform vec3 uRed;
 out vec4 outColor;
@@ -188,6 +189,39 @@ vec4 bow(vec2 p, vec2 at, vec4 col) {
   return over(paint(kc, fill(knot * uScale)), col);
 }
 
+vec3 bulbColor(float id) {
+  float m = mod(id, 5.0);
+  return m < 1.0 ? vec3(0.95, 0.22, 0.2) : m < 2.0 ? vec3(1.0, 0.68, 0.12) : m < 3.0 ? vec3(0.2, 0.72, 0.38) : m < 4.0 ? vec3(0.22, 0.5, 0.98) : vec3(0.98, 0.42, 0.72);
+}
+
+vec4 c9(vec2 p, vec2 at, vec2 dir, float id, float size, vec4 col) {
+  float chase = 0.5 + 0.5 * sin(uTime * 2.2 - id * 1.15);
+  float tw = 0.25 + 0.75 * smoothstep(0.25, 0.85, chase) * (0.8 + 0.2 * sin(uTime * 7.0 + hash(id) * 6.28));
+  vec3 c = bulbColor(id);
+  vec2 q = p - at;
+  vec2 l = vec2(dot(q, vec2(dir.y, -dir.x)), dot(q, dir)) / size;
+  float d = length(l - vec2(0.0, 4.5));
+  col = over(paint(c, exp(-d * d / 40.0) * 0.5 * tw), col);
+  float socket = max(abs(l.x) - 1.5 + l.y * 0.1, abs(l.y - 1.0) - 1.4);
+  col = over(paint(vec3(0.1, 0.16, 0.12) * (1.0 + 0.6 * smoothstep(1.5, -1.5, l.x)), fill(socket * size)), col);
+  vec2 g = vec2(l.x, l.y - 4.6);
+  float glass = length(g / vec2(2.3, 3.1 - 0.5 * sign(g.y))) - 1.0;
+  vec3 dim = mix(c * 0.55, vec3(0.75), 0.25);
+  vec3 body = mix(dim, c * 1.05, tw);
+  body = mix(body, vec3(1.0, 0.98, 0.94), smoothstep(0.9, 0.0, length((g - vec2(-0.7, -0.6)) / vec2(0.7, 1.4))) * (0.35 + 0.65 * tw));
+  return over(paint(body, fill(glass * 2.4 * size)), col);
+}
+
+vec4 wire(float dy, float s, vec4 col) {
+  float tw1 = 0.9 * sin(s * 0.55);
+  float tw2 = -tw1;
+  float a = fill(abs(dy - tw1) - 0.55 * uScale);
+  float b = fill(abs(dy - tw2) - 0.55 * uScale);
+  vec3 w = vec3(0.12, 0.2, 0.15);
+  col = over(paint(w * 1.25, b), col);
+  return over(paint(w, a * (0.6 + 0.4 * step(0.0, cos(s * 0.55)))), col);
+}
+
 void main() {
   aa = 0.75 / uDpr;
   vec2 p = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr;
@@ -209,6 +243,23 @@ void main() {
     vec2 tg = normalize(bezd(a, b, c, t));
     vec2 nm = down(tg);
     vec2 l = vec2(t * len, dot(p - pt, nm));
+    if (uLights > 0.5) {
+      col = wire(l.y, l.x, col);
+      float sp = 24.0 * uScale;
+      float N = max(2.0, floor(len / sp));
+      float base = floor(t * N);
+      for (int j = -2; j <= 2; j++) {
+        float li = base + float(j);
+        if (li < 0.0 || li >= N) continue;
+        float ti = (li + 0.5) / N;
+        vec2 ni = down(normalize(bezd(a, b, c, ti)));
+        float id = li + float(k) * 7.0;
+        float sw = 0.12 * sin(uTime * 0.9 + id);
+        vec2 dir = normalize(mix(ni, vec2(0.0, 1.0), 0.55) + vec2(sw + (hash(id) - 0.5) * 0.3, 0.0));
+        col = c9(p, bez(a, b, c, ti), dir, id, 1.05 * uScale, col);
+      }
+      continue;
+    }
     float wob = noise(vec2(l.x * 0.06, float(k) * 9.0));
     float r = (9.5 + 3.0 * wob) * uScale;
 
@@ -270,7 +321,15 @@ void main() {
     float R = uWreath.z;
     vec2 q = p - wc;
     float dist = length(q);
-    if (dist < R + 26.0) {
+    if (uLights > 0.5 && dist < R + 18.0) {
+      float ang = atan(-q.x, -q.y);
+      col = wire(dist - R, ang * R, col);
+      for (int i = 0; i < 10; i++) {
+        float a = (float(i) + 0.5) / 10.0 * 6.2832 - 3.1416;
+        vec2 dir = vec2(-sin(a), -cos(a));
+        col = c9(p, wc + dir * R, dir, float(i) + 40.0, 0.62, col);
+      }
+    } else if (uLights < 0.5 && dist < R + 26.0) {
       float r = R * 0.235;
       col = over(paint(vec3(0.05, 0.1, 0.07), 0.15 * smoothstep(r * 1.4, r * 0.3, abs(length(q - vec2(1.0, 3.0)) - R))), col);
       float ang = atan(-q.x, -q.y);
@@ -386,6 +445,7 @@ function start(canvas: HTMLCanvasElement) {
   const loc = (n: string) => gl.getUniformLocation(prog, n);
   const uRes = loc("uRes"), uDpr = loc("uDpr"), uTime = loc("uTime"), uScale = loc("uScale");
   const uP = loc("uP"), uHang = loc("uHang"), uBows = loc("uBows"), uWreath = loc("uWreath");
+  gl.uniform1f(loc("uLights"), GARLAND_STYLE === "lights" ? 1 : 0);
   const css = getComputedStyle(canvas);
   gl.uniform3fv(loc("uPine"), toRgb(css.getPropertyValue("--nt-pine").trim() || "#2f6f4f"));
   gl.uniform3fv(loc("uRed"), toRgb(css.getPropertyValue("--accent").trim() || "#e5484d"));
