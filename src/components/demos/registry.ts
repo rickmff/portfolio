@@ -20,6 +20,9 @@ export const DEMOS = [
   { id: "corner-pair", title: "Nested corners", description: "Two cards, same outer radius; only one inner corner fits." },
   { id: "corner-slider", title: "Padding vs inner radius", description: "Drag the padding and watch the corner circles share a center or not." },
   { id: "corner-ui", title: "Corners in real UI", description: "A card, tabs and a search field with the same or the concentric inner radius." },
+  { id: "luck-streaks", title: "Which one is random?", description: "Two coin-flip sequences, one real and one made up; guess, then see the streaks." },
+  { id: "luck-dentist", title: "Same portfolio, other zoom", description: "Drag the time scale and watch a good investment turn into noise." },
+  { id: "luck-managers", title: "4,096 coin-flip managers", description: "Ten years of coin flips; a few never lose." },
 ] as const;
 
 export type DemoId = (typeof DEMOS)[number]["id"];
