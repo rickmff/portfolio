@@ -8,8 +8,6 @@ A maioria escolhe a inventada. Ela parece mais justa: troca de lado o tempo todo
 
 É essa a ideia por trás de dois livros que li um atrás do outro, *O Andar do Bêbado*, do Leonard Mlodinow, e *Iludidos pelo Acaso*, do Nassim Taleb. O cérebro acha padrão no ruído, e depois conta uma história sobre ele.
 
-[SUA HISTÓRIA: uma vez em que você viu um padrão que era só sorte]
-
 ## O acaso de verdade tem sequências
 
 Quando pedem para as pessoas escreverem lançamentos de moeda aleatórios, elas [trocam de lado demais](https://doi.org/10.1198/tast.2009.07073). O acaso de verdade se repete mais do que a gente espera.

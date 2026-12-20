@@ -8,8 +8,6 @@ Most people pick the made-up one. It looks fairer: it switches often and never s
 
 That's the idea under two books I read back to back, Leonard Mlodinow's *The Drunkard's Walk* and Nassim Taleb's *Fooled by Randomness*. Our brain finds patterns in noise, and then tells a story about them.
 
-[YOUR STORY: a time you saw a pattern that was only luck]
-
 ## Real chance has streaks
 
 When people are asked to write random coin flips, their series [switch too often](https://doi.org/10.1198/tast.2009.07073). Real chance repeats itself more than we expect.
