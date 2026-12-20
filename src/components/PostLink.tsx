@@ -4,22 +4,25 @@ import Image from "next/image";
 import Link from "@/components/LocaleLink";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import type { PeekVideo } from "@/lib/blog-peek";
 
 type Props = {
   href: string;
   title: string;
   month: string;
   banner: string | null;
+  video?: PeekVideo | null;
   meta: string;
   excerpt: string;
 };
 
 /**
  * A post on the writing list. On hover (pointer devices only) a small card trails the cursor
- * with the banner, reading time, date and excerpt.
+ * with the banner (or a looping clip of the post's demo), reading time, date and excerpt.
  */
-export function PostLink({ href, title, month, banner, meta, excerpt }: Props) {
+export function PostLink({ href, title, month, banner, video, meta, excerpt }: Props) {
   const card = useRef<HTMLSpanElement>(null);
+  const clip = useRef<HTMLVideoElement>(null);
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const pos = useRef({ x: 0, y: 0, tx: 0, ty: 0, raf: 0 });
@@ -29,6 +32,16 @@ export function PostLink({ href, title, month, banner, meta, excerpt }: Props) {
     const p = pos.current;
     return () => cancelAnimationFrame(p.raf);
   }, []);
+
+  // The clip only plays while its card is showing, and starts over on every hover.
+  useEffect(() => {
+    const v = clip.current;
+    if (!v) return;
+    if (open) {
+      v.currentTime = 0;
+      v.play().catch(() => {});
+    } else v.pause();
+  }, [open]);
 
   const follow = () => {
     const p = pos.current;
@@ -56,7 +69,11 @@ export function PostLink({ href, title, month, banner, meta, excerpt }: Props) {
   const peek = (
       <span ref={card} className={`post-peek${open ? " is-open" : ""}`} aria-hidden="true">
       <span className="post-peek-inner">
-        {banner ? (
+        {video ? (
+          <span className="post-peek-banner post-peek-clip" style={{ aspectRatio: String(video.ratio) }}>
+            <video ref={clip} src={video.src} muted loop playsInline preload="none" />
+          </span>
+        ) : banner ? (
           <span className="post-peek-banner">
             <Image src={banner} alt="" fill sizes="260px" quality={70} />
           </span>
