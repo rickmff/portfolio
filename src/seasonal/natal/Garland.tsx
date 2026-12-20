@@ -189,37 +189,69 @@ vec4 bow(vec2 p, vec2 at, vec4 col) {
   return over(paint(kc, fill(knot * uScale)), col);
 }
 
-vec3 bulbColor(float id) {
-  float m = mod(id, 5.0);
-  return m < 1.0 ? vec3(0.95, 0.22, 0.2) : m < 2.0 ? vec3(1.0, 0.68, 0.12) : m < 3.0 ? vec3(0.2, 0.72, 0.38) : m < 4.0 ? vec3(0.22, 0.5, 0.98) : vec3(0.98, 0.42, 0.72);
-}
-
 vec4 c9(vec2 p, vec2 at, vec2 dir, float id, float size, vec4 col) {
-  float chase = 0.5 + 0.5 * sin(uTime * 2.2 - id * 1.15);
-  float tw = 0.25 + 0.75 * smoothstep(0.25, 0.85, chase) * (0.8 + 0.2 * sin(uTime * 7.0 + hash(id) * 6.28));
-  vec3 c = bulbColor(id);
   vec2 q = p - at;
   vec2 l = vec2(dot(q, vec2(dir.y, -dir.x)), dot(q, dir)) / size;
-  float d = length(l - vec2(0.0, 4.5));
-  col = over(paint(c, exp(-d * d / 40.0) * 0.5 * tw), col);
-  float socket = max(abs(l.x) - 1.5 + l.y * 0.1, abs(l.y - 1.0) - 1.4);
-  col = over(paint(vec3(0.1, 0.16, 0.12) * (1.0 + 0.6 * smoothstep(1.5, -1.5, l.x)), fill(socket * size)), col);
-  vec2 g = vec2(l.x, l.y - 4.6);
-  float glass = length(g / vec2(2.3, 3.1 - 0.5 * sign(g.y))) - 1.0;
-  vec3 dim = mix(c * 0.55, vec3(0.75), 0.25);
-  vec3 body = mix(dim, c * 1.05, tw);
-  body = mix(body, vec3(1.0, 0.98, 0.94), smoothstep(0.9, 0.0, length((g - vec2(-0.7, -0.6)) / vec2(0.7, 1.4))) * (0.35 + 0.65 * tw));
-  return over(paint(body, fill(glass * 2.4 * size)), col);
+  if (dot(l, l) > 900.0) return col;
+  float ph = hash(id) * 6.2832;
+  float slow = 0.5 + 0.5 * sin(uTime * (0.35 + 0.5 * hash(id + 2.0)) + ph);
+  float flick = noise(vec2(uTime * 6.0, id * 3.1));
+  float on = mix(0.42, 1.0, smoothstep(0.15, 0.7, slow)) * (0.93 + 0.07 * flick);
+
+  vec2 g = l - vec2(0.0, 8.2);
+  float lo = clamp(-g.y / 5.2, 0.0, 1.0);
+  float hi = clamp(g.y / 5.6, 0.0, 1.0);
+  float w = 3.3 * (1.0 - 0.42 * lo * lo) * (1.0 - 0.5 * hi * hi);
+  float glass = length(vec2(g.x / max(w, 0.4), g.y / (g.y < 0.0 ? 5.2 : 5.6))) - 1.0;
+
+  float hd = length((l - vec2(0.0, 8.0)) / vec2(1.0, 1.15));
+  col = over(paint(vec3(1.0, 0.74, 0.22), exp(-hd * hd / 160.0) * 0.32 * on), col);
+  col = over(paint(vec3(1.0, 0.82, 0.38), exp(-hd * hd / 30.0) * 0.42 * on), col);
+
+  float cy = l.y - 1.2;
+  float socket = max(abs(l.x) - (1.85 - cy * 0.05), abs(cy) - 2.2);
+  socket = min(socket, length(vec2(l.x, l.y + 1.0)) - 1.0);
+  float cyl = 1.0 - abs(l.x) / 1.9;
+  vec3 sc = vec3(0.09, 0.17, 0.12) * (0.55 + 0.9 * smoothstep(0.2, 1.0, cyl) * smoothstep(1.4, -0.6, l.x));
+  sc *= 0.82 + 0.18 * step(0.45, fract(l.y * 1.1));
+  sc += vec3(1.0, 0.75, 0.3) * 0.18 * on * smoothstep(1.0, 3.4, l.y);
+  col = over(paint(sc, fill(socket * size)), col);
+
+  if (glass < 0.15) {
+    float rr = clamp(glass + 1.0, 0.0, 1.0);
+    float core = exp(-dot(g - vec2(0.0, -0.6), g - vec2(0.0, -0.6)) / 3.2);
+    vec3 amber = vec3(0.98, 0.6, 0.14);
+    vec3 warm = vec3(1.0, 0.82, 0.36);
+    vec3 hot = vec3(1.0, 0.97, 0.84);
+    vec3 lit = mix(warm, amber, smoothstep(0.35, 1.0, rr));
+    lit = mix(lit, hot, core * 0.85);
+    vec3 off = mix(vec3(0.95, 0.78, 0.45), vec3(0.78, 0.52, 0.18), rr);
+    vec3 body = mix(off, lit, on);
+    body *= 1.0 - 0.22 * smoothstep(0.75, 1.0, rr) * (0.6 + 0.4 * step(0.0, g.x));
+    float fil = smoothstep(0.32, 0.0, abs(g.x - 0.45 * sin(g.y * 4.0))) * step(abs(g.y + 0.6), 1.3);
+    body = mix(body, vec3(1.0), fil * 0.7 * on);
+    float spec = smoothstep(0.9, 0.0, length((g - vec2(-1.3, -1.1)) / vec2(0.55, 1.9)));
+    float spec2 = smoothstep(0.6, 0.0, length((g - vec2(1.4, 2.4)) / vec2(0.35, 0.8)));
+    body = mix(body, vec3(1.0), spec * 0.75 + spec2 * 0.3);
+    col = over(paint(body, fill(glass * 2.8 * size) * 0.96), col);
+  }
+  return col;
 }
 
 vec4 wire(float dy, float s, vec4 col) {
-  float tw1 = 0.9 * sin(s * 0.55);
-  float tw2 = -tw1;
-  float a = fill(abs(dy - tw1) - 0.55 * uScale);
-  float b = fill(abs(dy - tw2) - 0.55 * uScale);
-  vec3 w = vec3(0.12, 0.2, 0.15);
-  col = over(paint(w * 1.25, b), col);
-  return over(paint(w, a * (0.6 + 0.4 * step(0.0, cos(s * 0.55)))), col);
+  float ph = s * 0.5;
+  float o = 0.85 * uScale * sin(ph);
+  float th = 0.62 * uScale;
+  vec3 w = vec3(0.07, 0.14, 0.1);
+  float back = fill(abs(dy + o) - th);
+  float front = fill(abs(dy - o) - th);
+  float hl1 = smoothstep(th, 0.0, abs(dy + o + th * 0.45));
+  float hl2 = smoothstep(th, 0.0, abs(dy - o + th * 0.45));
+  bool frontA = cos(ph) > 0.0;
+  vec3 ca = w * 1.15 + vec3(0.16, 0.2, 0.17) * hl2;
+  vec3 cb = w + vec3(0.12, 0.15, 0.13) * hl1;
+  col = over(paint(frontA ? cb : ca, frontA ? back : front), col);
+  return over(paint(frontA ? ca : cb, frontA ? front : back), col);
 }
 
 void main() {
@@ -245,7 +277,7 @@ void main() {
     vec2 l = vec2(t * len, dot(p - pt, nm));
     if (uLights > 0.5) {
       col = wire(l.y, l.x, col);
-      float sp = 24.0 * uScale;
+      float sp = 40.0 * uScale;
       float N = max(2.0, floor(len / sp));
       float base = floor(t * N);
       for (int j = -2; j <= 2; j++) {
@@ -255,8 +287,8 @@ void main() {
         vec2 ni = down(normalize(bezd(a, b, c, ti)));
         float id = li + float(k) * 7.0;
         float sw = 0.12 * sin(uTime * 0.9 + id);
-        vec2 dir = normalize(mix(ni, vec2(0.0, 1.0), 0.55) + vec2(sw + (hash(id) - 0.5) * 0.3, 0.0));
-        col = c9(p, bez(a, b, c, ti), dir, id, 1.05 * uScale, col);
+        vec2 dir = normalize(mix(ni, vec2(0.0, 1.0), 0.6) + vec2(sw + (hash(id) - 0.5) * 0.25, 0.0));
+        col = c9(p, bez(a, b, c, ti), dir, id, 1.45 * uScale, col);
       }
       continue;
     }
@@ -321,13 +353,14 @@ void main() {
     float R = uWreath.z;
     vec2 q = p - wc;
     float dist = length(q);
-    if (uLights > 0.5 && dist < R + 18.0) {
+    if (uLights > 0.5 && dist < R + 30.0) {
       float ang = atan(-q.x, -q.y);
       col = wire(dist - R, ang * R, col);
-      for (int i = 0; i < 10; i++) {
-        float a = (float(i) + 0.5) / 10.0 * 6.2832 - 3.1416;
-        vec2 dir = vec2(-sin(a), -cos(a));
-        col = c9(p, wc + dir * R, dir, float(i) + 40.0, 0.62, col);
+      for (int i = 0; i < 8; i++) {
+        float a = (float(i) + 0.5) / 8.0 * 6.2832 - 3.1416;
+        vec2 out_ = vec2(-sin(a), -cos(a));
+        vec2 dir = normalize(out_ * 0.55 + vec2(0.0, 0.75));
+        col = c9(p, wc + out_ * R, dir, float(i) + 40.0, 0.72, col);
       }
     } else if (uLights < 0.5 && dist < R + 26.0) {
       float r = R * 0.235;
