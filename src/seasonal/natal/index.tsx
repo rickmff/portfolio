@@ -1,7 +1,11 @@
 import "./tokens.css";
+import "./motion.css";
 import { GATE_SCRIPT } from "./gate";
 
 export { NatalHolly, NatalSnow } from "./Decorations";
+export { NatalSnowfall } from "./Snowfall";
+export { NatalOptOut } from "./OptOut";
+export { NatalGarland } from "./Garland";
 
 /** Goes in <head>, before paint. */
 export function NatalGate() {

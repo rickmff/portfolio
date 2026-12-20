@@ -1,0 +1,111 @@
+/* Falling snow: a fixed, click-through layer under the site's overlays (z 20/60), in the muted ink
+   so it reads on the white page. Each flake falls on `translate`, sways on `margin`, turns on `rotate`,
+   so the three loops add up without fighting over one property. */
+.nt-fall,
+.nt-optout {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-holiday="natal"] .nt-fall {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+    color: var(--muted);
+  }
+}
+
+[data-holiday="natal"] .nt-optout {
+  display: inline;
+}
+
+.nt-fall-flake {
+  position: absolute;
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  opacity: var(--a);
+  will-change: translate;
+  animation:
+    nt-fall var(--fall) linear var(--delay) infinite,
+    nt-sway var(--sway) var(--ease-soft) var(--delay) infinite alternate;
+}
+.nt-fall-flake svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: nt-spin var(--fall) linear var(--delay) infinite;
+}
+
+@media (max-width: 640px) {
+  .nt-fall-flake:nth-child(2n) {
+    display: none;
+  }
+}
+
+@keyframes nt-fall {
+  from {
+    translate: 0 -24px;
+  }
+  to {
+    translate: 0 calc(100vh + 24px);
+  }
+}
+@keyframes nt-sway {
+  from {
+    margin-left: calc(var(--drift) * -0.5);
+  }
+  to {
+    margin-left: calc(var(--drift) * 0.5);
+  }
+}
+@keyframes nt-spin {
+  to {
+    rotate: var(--spin);
+  }
+}
+
+.nt-optout {
+  margin-left: 12px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--faint);
+  cursor: pointer;
+  transition:
+    color 0.2s var(--ease),
+    background-color 0.2s var(--ease);
+}
+.nt-optout:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+/* Garland: drapes across the top of the page around the header (the shader places each swag from
+   the name's and the nav's boxes, so none crosses them). Scrolls away with the page; click-through. */
+.nt-garland {
+  display: none;
+}
+[data-holiday="natal"] .nt-garland {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 190px;
+  z-index: 15;
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  [data-holiday="natal"] .nt-garland {
+    height: 90px;
+  }
+}
