@@ -110,9 +110,13 @@
   }
 }
 
-/* With the shader running, the wreath it draws around the avatar replaces the static holly. */
+/* With the shader running, the wreath it draws around the avatar replaces the static holly, which
+   fades out while the wreath grows in. */
+[data-holiday="natal"] .nt-holly {
+  transition: opacity 0.5s var(--ease-soft);
+}
 [data-holiday="natal"]:has(.nt-garland[data-live]) .nt-holly {
-  display: none;
+  opacity: 0;
 }
 
 /* Skier: a cartoon squirrel in a Santa hat skis across the bottom of the screen as the page loads,
