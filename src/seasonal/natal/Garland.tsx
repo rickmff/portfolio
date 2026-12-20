@@ -9,6 +9,11 @@ import { GARLAND_STYLE, HOLIDAY } from "./config";
  * red bow at each hanging point. It only starts while <html data-holiday="natal"> is set, stops
  * when the visitor opts out, sleeps when scrolled away or the tab is hidden, and draws one still
  * frame under prefers-reduced-motion. No WebGL2: nothing renders, the page is unchanged.
+ *
+ * Entrance (uIntro, seconds since the shader went live): the middle swag grows in from both
+ * hanging points, the side drapes unroll from the header out to the edges and the wreath grows
+ * round the avatar from its bow, the rope tapering at the growing end. Every ornament pops in
+ * with a small overshoot as the front passes it. Under reduced motion it starts fully grown.
  */
 
 const VERT = `#version 300 es
@@ -20,6 +25,7 @@ precision highp float;
 uniform vec2 uRes;
 uniform float uDpr;
 uniform float uTime;
+uniform float uIntro;
 uniform float uScale;
 uniform vec2 uP[9];
 uniform vec3 uHang[3];
@@ -48,6 +54,18 @@ float noise(vec2 p) {
 vec4 over(vec4 top, vec4 base) { return vec4(top.rgb + base.rgb * (1.0 - top.a), top.a + base.a * (1.0 - top.a)); }
 vec4 paint(vec3 c, float a) { return vec4(c * a, a); }
 float fill(float d) { return smoothstep(aa, -aa, d); }
+
+float reveal(float delay, float dur) {
+  float x = clamp((uIntro - delay) / dur, 0.0, 1.0);
+  return (1.0 - pow(1.0 - x, 3.0)) * 1.15;
+}
+float shown(float P, float s) { return smoothstep(s, s + 0.06, P); }
+float pop(float P, float s) {
+  float e = clamp((P - s) / 0.12, 0.0, 1.0) - 1.0;
+  return e <= -1.0 ? 0.0 : 1.0 + 2.70158 * e * e * e + 1.70158 * e * e;
+}
+vec2 grow(vec2 p, vec2 at, float e) { return at + (p - at) / max(e, 0.001); }
+float along(int k, float t) { return k == 1 ? 1.0 - abs(2.0 * t - 1.0) : t; }
 
 vec2 bez(vec2 a, vec2 b, vec2 c, float t) { float s = 1.0 - t; return s * s * a + 2.0 * s * t * b + t * t * c; }
 vec2 bezd(vec2 a, vec2 b, vec2 c, float t) { return 2.0 * (1.0 - t) * (b - a) + 2.0 * t * (c - b); }
@@ -307,16 +325,20 @@ void main() {
       }
       continue;
     }
+    float P = k == 1 ? reveal(0.0, 2.4) : reveal(0.3, 2.6);
+    float vis = shown(P, along(k, t));
     float wob = noise(vec2(l.x * 0.06, float(k) * 9.0));
-    float r = (9.5 + 3.0 * wob) * uScale;
+    float r = (9.5 + 3.0 * wob) * uScale * vis;
 
-    float sh = length(p - (pt + vec2(1.5, 5.5) * uScale));
-    col = over(paint(vec3(0.05, 0.1, 0.07), 0.16 * smoothstep(r * 1.25, r * 0.35, sh)), col);
+    if (vis > 0.01) {
+      float sh = length(p - (pt + vec2(1.5, 5.5) * uScale));
+      col = over(paint(vec3(0.05, 0.1, 0.07), 0.16 * smoothstep(r * 1.25, r * 0.35, sh)), col);
 
-    col = over(paint(deep * 0.8, fill(abs(l.y + 0.5 * uScale) - r * 0.55)), col);
-    col = needles(l, r * 1.02, 1.25, 1.55 * uScale, 0.0 + float(k), deep, mid, col);
-    col = needles(l, r * 0.92, -0.85, 1.75 * uScale, 0.37 + float(k), deep * 1.2, mix(mid, tip, 0.5), col);
-    col = needles(l + vec2(0.0, -0.8 * uScale), r * 0.74, 1.6, 2.05 * uScale, 0.71 + float(k), mid, tip, col);
+      col = over(paint(deep * 0.8, fill(abs(l.y + 0.5 * uScale) - r * 0.55)), col);
+      col = needles(l, r * 1.02, 1.25, 1.55 * uScale, 0.0 + float(k), deep, mid, col);
+      col = needles(l, r * 0.92, -0.85, 1.75 * uScale, 0.37 + float(k), deep * 1.2, mix(mid, tip, 0.5), col);
+      col = needles(l + vec2(0.0, -0.8 * uScale), r * 0.74, 1.6, 2.05 * uScale, 0.71 + float(k), mid, tip, col);
+    }
 
     float decoSpacing = 56.0 * uScale;
     float di = floor(l.x / decoSpacing);
@@ -327,10 +349,13 @@ void main() {
       float sd = (ii + 0.3 + 0.4 * hash(id + 9.0)) * decoSpacing;
       float td = sd / len;
       if (td < 0.06 || td > 0.94) continue;
+      float e = pop(P, along(k, td));
+      if (e <= 0.0) continue;
       vec2 dp = bez(a, b, c, td);
       vec2 dn = down(normalize(bezd(a, b, c, td)));
-      if (h < 0.3) col = pinecone(p, dp + dn * 2.0 * uScale, dn, id, col);
-      else if (h < 0.62) col = berries(p, dp + dn * (h < 0.46 ? -3.5 : 3.0) * uScale, id, col);
+      vec2 pc = dp + dn * 2.0 * uScale, bc = dp + dn * (h < 0.46 ? -3.5 : 3.0) * uScale;
+      if (h < 0.3) col = pinecone(grow(p, pc, e), pc, dn, id, col);
+      else if (h < 0.62) col = berries(grow(p, bc, e), bc, id, col);
     }
 
     float spacing = 19.0 * uScale;
@@ -340,27 +365,33 @@ void main() {
       float li = base + float(j);
       if (li < 0.0 || li >= N) continue;
       float ti = (li + 0.5) / N;
+      float e = pop(P, along(k, ti));
+      if (e <= 0.0) continue;
       vec2 ni = down(normalize(bezd(a, b, c, ti)));
       float id = li + float(k) * 97.0;
       float side = mod(li, 2.0) < 1.0 ? -1.0 : 1.0;
       vec2 lp = bez(a, b, c, ti) + ni * side * (4.0 + 2.5 * hash(id + 3.0)) * uScale;
       vec2 ld = normalize(ni * side * 0.8 + vec2(hash(id) - 0.5, 0.6));
-      col = bulb(p, lp, ld, id, col);
+      col = bulb(grow(p, lp, e), lp, ld, id, col);
     }
 
     vec3 hg = uHang[k];
     for (int j = 0; j < 3; j++) {
       float ht = j == 0 ? hg.x : j == 1 ? hg.y : hg.z;
       if (ht < 0.0) continue;
+      float e = pop(P, along(k, ht));
+      if (e <= 0.0) continue;
       float seed = hash(float(k * 3 + j) + 3.1);
       vec2 top = bez(a, b, c, ht) + vec2(0.0, 5.0 * uScale);
       float rad = (j == 1 ? 8.0 : 6.4 + seed * 1.2) * uScale;
-      col = bauble(p, top, (j == 1 ? 16.0 : 8.0 + 6.0 * seed) * uScale, rad, seed, col);
+      col = bauble(grow(p, top, e), top, (j == 1 ? 16.0 : 8.0 + 6.0 * seed) * uScale, rad, seed, col);
     }
 
     vec2 bw = uBows[k];
-    if (bw.x >= 0.0) col = bow(p, bez(a, b, c, bw.x) + vec2(0.0, 2.0 * uScale), col);
-    if (bw.y >= 0.0) col = bow(p, bez(a, b, c, bw.y) + vec2(0.0, 2.0 * uScale), col);
+    vec2 b0 = bez(a, b, c, bw.x) + vec2(0.0, 2.0 * uScale), b1 = bez(a, b, c, bw.y) + vec2(0.0, 2.0 * uScale);
+    float e0 = pop(P, along(k, bw.x)), e1 = pop(P, along(k, bw.y));
+    if (bw.x >= 0.0 && e0 > 0.0) col = bow(grow(p, b0, e0), b0, col);
+    if (bw.y >= 0.0 && e1 > 0.0) col = bow(grow(p, b1, e1), b1, col);
   }
 
   if (uWreath.z > 0.0) {
@@ -384,27 +415,44 @@ void main() {
         col = c9(p, wc + out_ * Rb, dir, id, 0.62 + 0.14 * hash(id + 5.0), col);
       }
     } else if (uLights < 0.5 && dist < R + 26.0) {
-      float r = R * 0.235;
-      col = over(paint(vec3(0.05, 0.1, 0.07), 0.15 * smoothstep(r * 1.4, r * 0.3, abs(length(q - vec2(1.0, 3.0)) - R))), col);
-      float ang = atan(-q.x, -q.y) + sin(uTime * 0.5) * 0.03;
-      vec2 l = vec2(ang * R, dist - R);
-      col = over(paint(deep * 0.8, fill(abs(l.y) - r * 0.5)), col);
-      col = needles(l, r * 1.05, 1.25, 1.45, 3.0, deep, mid, col);
-      col = needles(l, r * 0.95, -0.85, 1.65, 3.37, deep * 1.2, mix(mid, tip, 0.5), col);
-      col = needles(l + vec2(0.0, 0.6), r * 0.75, 1.6, 1.9, 3.71, mid, tip, col);
+      float Pw = reveal(0.15, 2.2);
+      float raw = atan(-q.x, -q.y);
+      float wv = shown(Pw, 1.0 - abs(raw) / 3.1416);
+      float r0 = R * 0.235;
+      float r = r0 * wv;
+      if (wv > 0.01) {
+        col = over(paint(vec3(0.05, 0.1, 0.07), 0.15 * smoothstep(r * 1.4, r * 0.3, abs(length(q - vec2(1.0, 3.0)) - R))), col);
+        float ang = raw + sin(uTime * 0.5) * 0.03;
+        vec2 l = vec2(ang * R, dist - R);
+        col = over(paint(deep * 0.8, fill(abs(l.y) - r * 0.5)), col);
+        col = needles(l, r * 1.05, 1.25, 1.45, 3.0, deep, mid, col);
+        col = needles(l, r * 0.95, -0.85, 1.65, 3.37, deep * 1.2, mix(mid, tip, 0.5), col);
+        col = needles(l + vec2(0.0, 0.6), r * 0.75, 1.6, 1.9, 3.71, mid, tip, col);
+      }
       for (int i = 0; i < 9; i++) {
         float a = (float(i) + 0.5) / 9.0 * 6.2832 - 3.1416;
         if (abs(abs(a) - 3.1416) < 0.5) continue;
+        float e = pop(Pw, 1.0 - abs(a) / 3.1416);
+        if (e <= 0.0) continue;
         float side = mod(float(i), 2.0) < 1.0 ? -1.0 : 1.0;
         vec2 dir = vec2(-sin(a), -cos(a));
-        vec2 at = wc + dir * (R + side * r * 0.45);
-        col = bulb(p, at, dir * side, float(i) + 400.0, col);
+        vec2 at = wc + dir * (R + side * r0 * 0.45);
+        col = bulb(grow(p, at, e), at, dir * side, float(i) + 400.0, col);
       }
-      col = berries(p, wc + vec2(-sin(-0.9), -cos(-0.9)) * R, 11.0, col);
-      col = berries(p, wc + vec2(-sin(1.6), -cos(1.6)) * R, 23.0, col);
-      col = berries(p, wc + vec2(-sin(-2.2), -cos(-2.2)) * R, 37.0, col);
-      col = pinecone(p, wc + vec2(-sin(0.5), -cos(0.5)) * R, vec2(-sin(0.5), -cos(0.5)), 5.0, col);
-      col = bow(p, wc + vec2(0.0, R + 0.5), col);
+      float berryAng[3] = float[3](-0.9, 1.6, -2.2);
+      float berrySeed[3] = float[3](11.0, 23.0, 37.0);
+      for (int i = 0; i < 3; i++) {
+        float a = berryAng[i];
+        float e = pop(Pw, 1.0 - abs(a) / 3.1416);
+        vec2 at = wc + vec2(-sin(a), -cos(a)) * R;
+        if (e > 0.0) col = berries(grow(p, at, e), at, berrySeed[i], col);
+      }
+      vec2 cone = wc + vec2(-sin(0.5), -cos(0.5)) * R;
+      float ec = pop(Pw, 1.0 - 0.5 / 3.1416);
+      if (ec > 0.0) col = pinecone(grow(p, cone, ec), cone, vec2(-sin(0.5), -cos(0.5)), 5.0, col);
+      vec2 knot = wc + vec2(0.0, R + 0.5);
+      float eb = pop(Pw, 0.0);
+      if (eb > 0.0) col = bow(grow(p, knot, eb), knot, col);
     }
   }
 
@@ -506,6 +554,7 @@ function start(canvas: HTMLCanvasElement) {
 
   const loc = (n: string) => gl.getUniformLocation(prog, n);
   const uRes = loc("uRes"), uDpr = loc("uDpr"), uTime = loc("uTime"), uScale = loc("uScale");
+  const uIntro = loc("uIntro");
   const uP = loc("uP"), uHang = loc("uHang"), uBows = loc("uBows"), uWreath = loc("uWreath");
   gl.uniform1f(loc("uLights"), GARLAND_STYLE === "lights" ? 1 : 0);
   const css = getComputedStyle(canvas);
@@ -534,7 +583,9 @@ function start(canvas: HTMLCanvasElement) {
     gl.uniform3fv(uHang, g.hang);
     gl.uniform2fv(uBows, g.bows);
     gl.uniform3fv(uWreath, g.wreath);
-    gl.uniform1f(uTime, still.matches ? 1.3 : (performance.now() - t0) / 1000);
+    const age = (performance.now() - t0) / 1000;
+    gl.uniform1f(uTime, still.matches ? 1.3 : age);
+    gl.uniform1f(uIntro, still.matches ? 99 : age);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
