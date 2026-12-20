@@ -8,7 +8,7 @@ import { LocaleProvider } from "@/lib/i18n/client";
 import { DICTS } from "@/lib/i18n/dict";
 import { getLocale } from "@/lib/i18n/server";
 import { pageMeta, personSchema, websiteSchema } from "@/lib/seo";
-import { NatalGarland, NatalSnowfall } from "@/seasonal/natal"; // seasonal:natal
+import { NatalGarland, NatalSkier, NatalSnowfall } from "@/seasonal/natal"; // seasonal:natal
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +44,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <SiteFooter settings={settings} harness={harness} t={t} />
       <NatalGarland /> {/* seasonal:natal */}
       <NatalSnowfall /> {/* seasonal:natal */}
+      <NatalSkier /> {/* seasonal:natal */}
     </LocaleProvider>
   );
 }

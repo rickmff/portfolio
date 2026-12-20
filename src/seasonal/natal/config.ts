@@ -15,5 +15,5 @@ if (!WINDOW_OK && process.env.NODE_ENV !== "production") {
 
 export const OPT_OUT_KEY = "seasonal-optout";
 
-/** "pine": a dressed pine garland and wreath. "lights": only a string of twinkling bulbs, on the same curves. */
-export const GARLAND_STYLE: "pine" | "lights" = "lights";
+/** "pine": a dressed pine garland and wreath, hung evenly. "lights": a loose string of pale bulbs, hung unevenly. */
+export const GARLAND_STYLE: "pine" | "lights" = "pine";

@@ -73,7 +73,8 @@ float closest(vec2 p, vec2 a, vec2 b, vec2 c) {
 vec4 needles(vec2 l, float r, float slant, float pitch, float seed, vec3 dark, vec3 tip, vec4 col) {
   float side = l.y < 0.0 ? 1.0 : -1.0;
   float ay = abs(l.y);
-  float u = (l.x + ay * slant * side) / pitch + seed * 13.0;
+  float sw = sin(uTime * 1.15 + l.x * 0.045 + seed * 2.7) * 0.75 * uScale * clamp(ay / r, 0.0, 1.0);
+  float u = (l.x + sw + ay * slant * side) / pitch + seed * 13.0;
   float cell = floor(u);
   float h = hash(cell * 1.37 + seed * 71.0 + (side > 0.0 ? 0.0 : 517.0));
   float len = r * (0.62 + 0.5 * h);
@@ -83,10 +84,14 @@ vec4 needles(vec2 l, float r, float slant, float pitch, float seed, vec3 dark, v
   float a = fill(abs(x) - w) * fill(ay - len);
   float lit = clamp(0.55 - l.y / (r * 2.2), 0.0, 1.0);
   vec3 c = mix(dark, tip, k * 0.75 + lit * 0.35 + (h - 0.5) * 0.25);
+  float frost = side > 0.0 ? smoothstep(0.5, 1.0, k) * smoothstep(0.5, 0.78, noise(vec2(l.x * 0.11, seed * 5.0))) : 0.0;
+  c = mix(c, vec3(0.9, 0.95, 0.97), frost * 0.8);
   return over(paint(c, a), col);
 }
 
 vec4 pinecone(vec2 p, vec2 at, vec2 dir, float seed, vec4 col) {
+  float sw = sin(uTime * (0.85 + 0.3 * hash(seed)) + seed * 4.0) * 0.16;
+  dir = vec2(dir.x * cos(sw) - dir.y * sin(sw), dir.x * sin(sw) + dir.y * cos(sw));
   vec2 q = p - at;
   vec2 ax = vec2(dir.y, -dir.x);
   vec2 l = vec2(dot(q, ax), dot(q, dir)) / uScale;
@@ -103,6 +108,7 @@ vec4 berries(vec2 p, vec2 at, float seed, vec4 col) {
   for (int i = 0; i < 3; i++) {
     float fi = float(i);
     vec2 c = at + vec2(cos(fi * 2.1 + seed * 6.0), sin(fi * 2.1 + seed * 6.0)) * 2.1 * uScale;
+    c += vec2(sin(uTime * 1.6 + seed * 3.0 + fi * 2.0), cos(uTime * 1.3 + seed + fi)) * 0.35 * uScale;
     float r = (1.9 + 0.3 * hash(seed + fi)) * uScale;
     vec2 n = (p - c) / r;
     float shade = clamp(0.95 - 0.45 * n.y + 0.2 * n.x, 0.5, 1.1);
@@ -167,13 +173,15 @@ vec4 bauble(vec2 p, vec2 top, float len, float r, float seed, vec4 col) {
 
 vec4 bow(vec2 p, vec2 at, vec4 col) {
   vec2 q = (p - at) / (uScale * 1.35);
+  float rot = sin(uTime * 0.8 + at.x * 0.05) * 0.07;
+  q = vec2(q.x * cos(rot) + q.y * sin(rot), -q.x * sin(rot) + q.y * cos(rot));
   float sx = sign(q.x);
   vec2 lq = vec2(abs(q.x) - 4.4, q.y + 0.4);
   lq = vec2(lq.x * 0.96 + lq.y * 0.28, -lq.x * 0.28 + lq.y * 0.96);
   float outer = length(lq / vec2(4.6, 3.2)) - 1.0;
   float inner = length((lq - vec2(-0.6, 0.2)) / vec2(2.4, 1.3)) - 1.0;
   float tq = q.y - 2.0;
-  float tx = abs(q.x) - 1.4 - tq * 0.42;
+  float tx = abs(q.x) - 1.4 - tq * 0.42 + sin(uTime * 1.9 + at.x * 0.1 + sx * 1.3) * 0.09 * max(tq, 0.0);
   float tails = max(max(abs(tx) - 1.6 + tq * 0.05, -tq), tq - 9.0);
   float notch = (tq - 9.0) + (1.2 - abs(tx)) * 1.1;
   tails = max(tails, notch);
@@ -269,7 +277,7 @@ void main() {
   for (int k = 0; k < 3; k++) {
     vec2 a = uP[k * 3], b = uP[k * 3 + 1], c = uP[k * 3 + 2];
     if (a == c) continue;
-    b.y += 2.0 * sin(uTime * 0.5 + float(k) * 2.1);
+    b += vec2(1.6 * sin(uTime * 0.37 + float(k)), 2.6 * sin(uTime * 0.5 + float(k) * 2.1));
     vec2 lo = min(min(a, b), c) - 46.0, hi = max(max(a, b), c) + 46.0;
     if (any(lessThan(p, lo)) || any(greaterThan(p, hi))) continue;
     float len = 0.5 * (distance(a, b) + distance(b, c) + distance(a, c));
@@ -378,7 +386,7 @@ void main() {
     } else if (uLights < 0.5 && dist < R + 26.0) {
       float r = R * 0.235;
       col = over(paint(vec3(0.05, 0.1, 0.07), 0.15 * smoothstep(r * 1.4, r * 0.3, abs(length(q - vec2(1.0, 3.0)) - R))), col);
-      float ang = atan(-q.x, -q.y);
+      float ang = atan(-q.x, -q.y) + sin(uTime * 0.5) * 0.03;
       vec2 l = vec2(ang * R, dist - R);
       col = over(paint(deep * 0.8, fill(abs(l.y) - r * 0.5)), col);
       col = needles(l, r * 1.05, 1.25, 1.45, 3.0, deep, mid, col);
@@ -433,11 +441,14 @@ function layout(w: number) {
   const bl = brand?.left ?? w * 0.15, br = brand?.right ?? w * 0.3;
   const nl = nav?.left ?? w * 0.7, nr = nav?.right ?? w * 0.85;
   const y0 = -8;
+  const loose = GARLAND_STYLE === "lights";
   if (w < 640) {
     const xl = Math.max(10, bl - 8), xr = Math.min(w - 10, nr + 8);
     return {
       scale: 0.72,
-      points: [xl * 0.5, y0, 0, 22, -6, 46, xl + 6, y0, w * 0.4, 38, xr - 6, y0, xr + (w - xr) * 0.5, y0, w, 36, w + 6, 78],
+      points: loose
+        ? [xl * 0.5, y0, 0, 22, -6, 46, xl + 6, y0, w * 0.4, 38, xr - 6, y0, xr + (w - xr) * 0.5, y0, w, 36, w + 6, 78]
+        : [xl * 0.5, y0, 0, 30, -6, 64, xl + 6, y0, w / 2, 36, xr - 6, y0, xr + (w - xr) * 0.5, y0, w, 30, w + 6, 70],
       hang: [-1, -1, -1, 0.3, 0.5, 0.7, -1, -1, -1],
       bows: [-1, -1, 0.04, 0.96, -1, -1],
       wreath,
@@ -445,10 +456,15 @@ function layout(w: number) {
   }
   const xl = bl - 22, xr = nr + 14;
   const m0 = br + 14, m1 = nl - 18;
-  const mid = m1 - m0 > 160 ? [m0, y0, m0 + (m1 - m0) * 0.36, Math.min(150, (m1 - m0) * 0.4), m1, y0] : [0, 0, 0, 0, 0, 0];
+  const mid =
+    m1 - m0 > 160
+      ? [m0, y0, m0 + (m1 - m0) * (loose ? 0.36 : 0.5), Math.min(150, (m1 - m0) * (loose ? 0.4 : 0.42)), m1, y0]
+      : [0, 0, 0, 0, 0, 0];
   return {
     scale: 1,
-    points: [xl, y0, xl * 0.75, 92, -4, 98, ...mid, xr, y0, xr + (w - xr) * 0.22, 172, w + 4, 186],
+    points: loose
+      ? [xl, y0, xl * 0.75, 92, -4, 98, ...mid, xr, y0, xr + (w - xr) * 0.22, 172, w + 4, 186]
+      : [xl, y0, xl * 0.6, 128, -4, 138, ...mid, xr, y0, xr + (w - xr) * 0.4, 150, w + 4, 170],
     hang: [0.55, 0.8, -1, 0.28, 0.5, 0.72, 0.5, 0.78, -1],
     bows: [0.05, -1, 0.05, 0.95, 0.05, -1],
     wreath,

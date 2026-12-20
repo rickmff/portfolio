@@ -114,3 +114,143 @@
 [data-holiday="natal"]:has(.nt-garland[data-live]) .nt-holly {
   display: none;
 }
+
+/* Skier: a squirrel in a Santa hat glides across the bottom of the screen every ~half minute.
+   Fixed and click-through, above the snow, gone under reduced motion. The SVG parts move on
+   their own loops (push, tail, pompom, scarf, snow puffs) in the SVG's own units. */
+.nt-skier {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-holiday="natal"] .nt-skier {
+    display: block;
+    position: fixed;
+    inset: auto 0 0 0;
+    height: 84px;
+    z-index: 16;
+    overflow: hidden;
+    pointer-events: none;
+  }
+}
+.nt-skier-run {
+  position: absolute;
+  left: 0;
+  bottom: 2px;
+  width: 104px;
+  animation: nt-ski 28s linear 3s infinite both;
+}
+.nt-skier-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.nt-skier-svg g {
+  transform-box: view-box;
+}
+.nt-skier-body {
+  transform-origin: 82px 100px;
+  animation: nt-push 1.3s var(--ease-soft) infinite;
+}
+.nt-tail {
+  transform-origin: 62px 78px;
+  animation: nt-tail 1.7s var(--ease-soft) infinite alternate;
+}
+.nt-hat {
+  transform-origin: 82px 34px;
+  animation: nt-tilt 1.3s var(--ease-soft) infinite alternate;
+}
+.nt-pom {
+  transform-origin: 58px 20px;
+  animation: nt-pom 0.65s var(--ease-soft) infinite alternate;
+}
+.nt-scarf {
+  transform-origin: 79px 54px;
+  animation: nt-scarf 0.32s linear infinite alternate;
+}
+.nt-puff {
+  fill: #e4e9ef;
+  stroke: #cdd6df;
+  stroke-width: 0.8;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nt-puff 0.9s var(--ease) infinite;
+}
+.nt-puff:nth-child(2) {
+  animation-delay: 0.3s;
+}
+.nt-puff:nth-child(3) {
+  animation-delay: 0.6s;
+}
+
+@media (max-width: 640px) {
+  .nt-skier-run {
+    width: 80px;
+    animation-duration: 18s;
+  }
+}
+
+@keyframes nt-ski {
+  from {
+    translate: -120px 0;
+  }
+  55%,
+  to {
+    translate: calc(100vw + 20px) 0;
+  }
+}
+@keyframes nt-push {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  45% {
+    translate: 0 2px;
+    rotate: 2.5deg;
+  }
+}
+@keyframes nt-tail {
+  from {
+    rotate: -4deg;
+  }
+  to {
+    rotate: 5deg;
+  }
+}
+@keyframes nt-tilt {
+  from {
+    rotate: -2deg;
+  }
+  to {
+    rotate: 2deg;
+  }
+}
+@keyframes nt-pom {
+  from {
+    rotate: -10deg;
+  }
+  to {
+    rotate: 12deg;
+  }
+}
+@keyframes nt-scarf {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 4deg;
+  }
+}
+@keyframes nt-puff {
+  from {
+    opacity: 0.95;
+    scale: 0.4;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0;
+    scale: 1.7;
+    translate: -16px -7px;
+  }
+}
