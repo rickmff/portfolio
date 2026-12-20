@@ -16,12 +16,12 @@ function seeded(seed: number) {
 
 const rand = seeded(1225);
 const FLAKES = Array.from({ length: COUNT }, (_, i) => {
-  const size = 5 + rand() * 9;
+  const size = 3.5 + rand() * 6;
   return {
     x: ((i + rand()) / COUNT) * 100,
     size,
-    star: size > 10,
-    fall: 14 + rand() * 12 - size * 0.4,
+    star: size > 7.5,
+    fall: 14 + rand() * 12 - size * 0.55,
     delay: -rand() * 26,
     drift: (rand() - 0.5) * 70,
     sway: 3 + rand() * 3,

@@ -6,6 +6,7 @@ export { NatalHolly, NatalSnow } from "./Decorations";
 export { NatalSnowfall } from "./Snowfall";
 export { NatalOptOut } from "./OptOut";
 export { NatalGarland } from "./Garland";
+export { NatalSkier } from "./Skier";
 
 /** Goes in <head>, before paint. */
 export function NatalGate() {
