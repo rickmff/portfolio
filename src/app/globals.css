@@ -3999,6 +3999,13 @@ button.book-read {
   max-width: 360px;
   margin: 4px auto 0;
 }
+.demo-weeks-controls {
+  max-width: 360px;
+  margin-top: 16px;
+}
+.demo-weeks-controls .demo-corner-math {
+  margin-left: auto;
+}
 .demo-weeks-row {
   height: 3px;
   background: radial-gradient(circle, currentColor 1.1px, transparent 1.5px) 0 50% / calc(100% / 52) 100% repeat-x;
