@@ -4,6 +4,7 @@
  * `pt` marks posts whose demo shows translated labels, so Portuguese gets its own take.
  */
 const PEEKS: Record<string, { ratio: number; pt?: boolean }> = {
+  "concentric-corners": { ratio: 640 / 234 },
   "nav-link-gaps": { ratio: 640 / 278 },
   "tabular-numbers": { ratio: 640 / 172, pt: true },
 };
