@@ -1,7 +1,11 @@
 /* Natal. Everything keys off <html data-holiday="natal">, set by gate.ts before paint,
    so without it the site renders exactly as before. The red is the site's own --accent;
-   the green is the one already used for tip alerts. */
+   the green is the one already used for tip alerts. The page itself takes a pale snowy blue
+   instead of pure white, with the surface and hairline colours shifted to match. */
 [data-holiday="natal"] {
+  --bg: #f3f6f9;
+  --surface: #e8edf2;
+  --line: #dfe5eb;
   --nt-pine: #2f6f4f;
   --nt-pine-soft: color-mix(in oklch, #2f6f4f 22%, var(--bg));
 }
