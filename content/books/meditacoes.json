@@ -1,12 +1,27 @@
 {
   "id": 40,
   "title": "Meditações",
-  "translations": {
-    "en": {
-      "title": "Meditations"
-    }
-  },
+  "author": "Marco Aurélio",
   "coverUrl": "/media/f9b586e7-8ac1-4966-a144-15687e9e9019.jpg",
   "color": "#081818",
-  "ink": "#FFFFFF"
+  "ink": "#FFFFFF",
+  "thickness": 41,
+  "readUrl": "https://www.gutenberg.org/ebooks/2680",
+  "synopsis": "Os cadernos pessoais do imperador romano Marco Aurélio, escritos para si mesmo durante campanhas militares. Reflexões estoicas sobre o dever, a morte, a natureza e o controle das próprias reações.",
+  "status": "read",
+  "finishedYear": 2024,
+  "rating": 5,
+  "quote": "Não fique mais discutindo como deve ser um homem bom. Seja um.",
+  "quoteSource": "Livro X, 16",
+  "notes": "- **Escrito para si mesmo.** Não é um livro para leitores: são anotações de um imperador tentando se corrigir, por isso o tom é de lembrete, não de sermão.\n- **O juízo, não as coisas.** O que te perturba não são os fatos, é a opinião que você faz deles. Tire a opinião e some a queixa.\n- **O retiro interior.** \"Os homens buscam retiros no campo, na praia, nas montanhas\", mas o único lugar sempre disponível é a própria mente. Princípios curtos para voltar a eles a qualquer hora.\n- **Agir, não discutir.** Pare de debater como deve ser uma pessoa boa. Seja uma.\n- **A melhor vingança** é não ficar parecido com quem te fez mal.\n- **Impermanência.** \"O universo é transformação; a vida é opinião.\" Tudo muda e é esquecido, inclusive você. Isso tira peso do ego e da fama.\n- **Somos feitos para cooperar.** \"O que não é bom para a colmeia não é bom para a abelha.\" Os outros erram por ignorância; a paciência faz parte da justiça.\n- **Regra de bolso:** se não é certo, não faça; se não é verdade, não diga.",
+  "notesGenerated": true,
+  "translations": {
+    "en": {
+      "title": "Meditations",
+      "synopsis": "The private notebooks of the Roman emperor Marcus Aurelius, written to himself during military campaigns. Stoic reflections on duty, death, nature and mastering your own reactions.",
+      "quote": "No longer talk at all about the kind of man that a good man ought to be, but be such.",
+      "quoteSource": "Book X, 16",
+      "notes": "- **Written to himself.** Not a book for readers: these are the notes of an emperor trying to correct himself, so the tone is a reminder, not a sermon.\n- **The judgment, not the thing.** What disturbs you is not the facts but the opinion you form about them. Take away the opinion and the complaint is gone.\n- **The inner retreat.** \"Men seek retreats for themselves, houses in the country, sea-shores, and mountains\", but the only place always at hand is your own mind. Keep short principles to return to at any hour.\n- **Act, don't argue.** Stop debating what a good person should be. Be one.\n- **The best revenge** is not to become like the one who wronged you.\n- **Impermanence.** \"The universe is transformation: life is opinion.\" Everything changes and is forgotten, you included. That takes the weight off ego and fame.\n- **Made to cooperate.** \"That which is not good for the swarm, neither is it good for the bee.\" Others go wrong out of ignorance; patience is part of justice.\n- **Rule of thumb:** if it is not right, do not do it; if it is not true, do not say it."
+    }
+  }
 }
