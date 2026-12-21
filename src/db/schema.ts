@@ -95,6 +95,8 @@ export const posts = sqliteTable("posts", {
   excerpt: text("excerpt").notNull().default(""),
   body: text("body").notNull().default(""),
   tags: text("tags").notNull().default(""),
+  /** One subject shown on the post and on the writing list, like "Design" or "AI". */
+  topic: varchar("topic", { length: 40 }).notNull().default(""),
   /** Wide image on top of the post and in the hover preview on the blog list. */
   bannerUrl: text("banner_url"),
   published: bool("published").notNull().default(false),

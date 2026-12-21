@@ -9,6 +9,7 @@ import type { PeekVideo } from "@/lib/blog-peek";
 type Props = {
   href: string;
   title: string;
+  topic?: string;
   month: string;
   banner: string | null;
   video?: PeekVideo | null;
@@ -20,7 +21,7 @@ type Props = {
  * A post on the writing list. On hover (pointer devices only) a small card trails the cursor
  * with the banner (or a looping clip of the post's demo), reading time, date and excerpt.
  */
-export function PostLink({ href, title, month, banner, video, meta, excerpt }: Props) {
+export function PostLink({ href, title, topic, month, banner, video, meta, excerpt }: Props) {
   const card = useRef<HTMLSpanElement>(null);
   const clip = useRef<HTMLVideoElement>(null);
   const [open, setOpen] = useState(false);
@@ -98,7 +99,10 @@ export function PostLink({ href, title, month, banner, video, meta, excerpt }: P
       onMouseLeave={() => setOpen(false)}
     >
       <span className="dash" />
-      <span style={{ flex: 1 }}>{title}</span>
+      <span className="post-link-title">
+        <span>{title}</span>
+        {topic ? <span className="topic-tag">{topic}</span> : null}
+      </span>
       <span className="mono" style={{ color: "var(--faint)" }}>{month}</span>
       {mounted ? createPortal(peek, document.body) : null}
     </Link>

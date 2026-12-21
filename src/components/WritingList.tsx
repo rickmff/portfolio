@@ -27,6 +27,7 @@ export function WritingList({ posts, t }: { posts: Post[]; t: Dict }) {
               <PostLink
                 href={`/blog/${p.slug}`}
                 title={p.title}
+                topic={p.topic}
                 month={month.format(p.publishedAt!)}
                 banner={p.bannerUrl}
                 video={peekVideo(p.slug, t.intl)}

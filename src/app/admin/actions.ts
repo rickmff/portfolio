@@ -237,6 +237,7 @@ const postSchema = z.object({
   excerpt: z.string().trim(),
   body: z.string(),
   tags: z.string().trim(),
+  topic: z.string().trim().max(40),
   published: checkbox,
   removeCover: checkbox,
   publishedAt: z
