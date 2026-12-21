@@ -1,6 +1,6 @@
 I ended the last post with a question. Stoicism says to accept what isn't up to me, but it doesn't say how much of what happened was me and how much was luck.
 
-I looked for the answer in two books, Leonard Mlodinow's *The Drunkard's Walk* and Nassim Taleb's *Fooled by Randomness*. Both say the same thing in different ways: we're terrible at seeing luck.
+I looked for the answer in two books, Leonard Mlodinow's The Drunkard's Walk and Nassim Taleb's Fooled by Randomness. Both say the same thing in different ways: we're terrible at seeing luck.
 
 ## The brain won't accept chance
 

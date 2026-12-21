@@ -1,6 +1,6 @@
 No último post eu terminei com uma pergunta. O estoicismo diz para aceitar o que não depende de mim, mas não diz quanto do que aconteceu foi eu e quanto foi sorte.
 
-Fui atrás da resposta em dois livros, *O Andar do Bêbado*, do Leonard Mlodinow, e *Iludidos pelo Acaso*, do Nassim Taleb. Os dois dizem a mesma coisa de jeitos diferentes: a gente é péssimo em enxergar a sorte.
+Fui atrás da resposta em dois livros, O Andar do Bêbado, do Leonard Mlodinow, e Iludidos pelo Acaso, do Nassim Taleb. Os dois dizem a mesma coisa de jeitos diferentes: a gente é péssimo em enxergar a sorte.
 
 ## O cérebro não aceita o acaso
 
