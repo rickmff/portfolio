@@ -1,6 +1,6 @@
-I have three books on Stoicism on my shelf. I've read one, Ryan Holiday's *The Obstacle Is the Way*. The other two, Marcus Aurelius' *Meditations* and Seneca's *On the Shortness of Life*, are next in line. But Holiday's book is built on top of them, so that's enough to start.
+I have three books on Stoicism on my shelf. I've read one, Ryan Holiday's The Obstacle Is the Way. The other two, Marcus Aurelius' Meditations and Seneca's On the Shortness of Life, are next in line. But Holiday's book is built on top of them, so that's enough to start.
 
-Stoicism fits in one sentence. Epictetus opens the [*Manual*](https://en.wikisource.org/wiki/Epictetus,_the_Discourses_as_reported_by_Arrian,_the_Manual,_and_Fragments/Manual) with it: some things are up to us, and some are not.
+Stoicism fits in one sentence. Epictetus opens the [Manual](https://en.wikisource.org/wiki/Epictetus,_the_Discourses_as_reported_by_Arrian,_the_Manual,_and_Fragments/Manual) with it: some things are up to us, and some are not.
 
 Sounds small. But it changes where I put my energy.
 
@@ -18,13 +18,13 @@ I spend a lot of time worrying about the outside part. It doesn't change because
 
 ## What's in the way becomes the way
 
-Holiday's title comes from a line by Marcus Aurelius ([*Meditations* 5.20](https://en.wikisource.org/wiki/The_Thoughts_of_the_Emperor_Marcus_Aurelius_Antoninus/Book_V)): what gets in the way of the action becomes part of it. What stands in the way becomes the way.
+Holiday's title comes from a line by Marcus Aurelius ([Meditations 5.20](https://en.wikisource.org/wiki/The_Thoughts_of_the_Emperor_Marcus_Aurelius_Antoninus/Book_V)): what gets in the way of the action becomes part of it. What stands in the way becomes the way.
 
 When a client disappears, I can spend the day annoyed. Or I can look at what it teaches me about how I sell. The client is gone either way. In the second case I walk away with something.
 
 ## Time is the only thing that's yours
 
-Seneca writes in a [letter](https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_1) that nothing is ours except time. And in *On the Shortness of Life* he says life isn't short. We just waste a lot of it.
+Seneca writes in a [letter](https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_1) that nothing is ours except time. And in On the Shortness of Life he says life isn't short. We just waste a lot of it.
 
 Drag the age.
 
@@ -40,4 +40,4 @@ Then I got thinking about the other side. Stoicism tells me what to do with what
 
 If a project works, was it my part, or did the market help? If it fails, was it a bad call or just bad luck? The Stoics called this Fortune, and said not to depend on it. But to not depend on it, I first need to see where it is.
 
-That's what two books I'm reading now are about, *The Drunkard's Walk* and *Fooled by Randomness*. Taleb, by the way, gives Seneca's letters to his trader friends. That's the next post.
+That's what two books I'm reading now are about, The Drunkard's Walk and Fooled by Randomness. Taleb, by the way, gives Seneca's letters to his trader friends. That's the next post.
