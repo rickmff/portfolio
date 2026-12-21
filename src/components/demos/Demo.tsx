@@ -3,6 +3,7 @@
 import { isDemoId } from "./registry";
 import { CornerPair, CornerSlider, CornerUi } from "./Corners";
 import { LuckDentist, LuckManagers, LuckStreaks } from "./Luck";
+import { StoicControl, StoicWeeks } from "./Stoic";
 import { GapClick, GapCursor, GapPadding } from "./NavGap";
 import { TabularDigits, TabularInline, TabularMono, TabularTable, TabularTimer } from "./TabularNums";
 
@@ -32,6 +33,10 @@ export function Demo({ name }: { name: string }) {
       return <CornerSlider />;
     case "corner-ui":
       return <CornerUi />;
+    case "stoic-control":
+      return <StoicControl />;
+    case "stoic-weeks":
+      return <StoicWeeks />;
     case "luck-streaks":
       return <LuckStreaks />;
     case "luck-dentist":
