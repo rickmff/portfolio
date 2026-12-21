@@ -1,12 +1,27 @@
 {
   "id": 41,
   "title": "Sobre a Brevidade da Vida",
-  "translations": {
-    "en": {
-      "title": "On the Shortness of Life"
-    }
-  },
+  "author": "Sêneca",
   "coverUrl": "/media/cd8ffa3d-32c5-411a-b24a-a1ab5473ffb0.jpg",
   "color": "#f8f8f8",
-  "ink": "#111111"
+  "ink": "#111111",
+  "thickness": 25,
+  "synopsis": "Numa carta a seu amigo Paulino, Sêneca argumenta que a vida não é curta, nós é que a desperdiçamos. Um texto estoico curto sobre o tempo, a ocupação inútil e a arte de viver no presente.",
+  "status": "read",
+  "finishedYear": 2024,
+  "rating": 5,
+  "quote": "Não é que tenhamos pouco tempo, mas sim que perdemos muito dele.",
+  "quoteSource": "Capítulo 1",
+  "readUrl": "https://en.wikisource.org/wiki/On_the_shortness_of_life",
+  "notes": "- **A vida não é curta, nós a desperdiçamos.** Ela é longa o bastante para grandes coisas se for bem investida.\n- **Tempo é o único bem que damos de graça.** Ninguém deixa o vizinho invadir sua terra, mas todo mundo deixa os outros invadirem seu tempo.\n- **A conta honesta.** Tire da sua idade o tempo dado a credores, chefes, compromissos sociais e ócio. Sobra bem menos vida do que anos.\n- **Ocupado não é vivo.** Os *occupati* correm o dia inteiro e só percebem que não viveram quando a vida acaba.\n- **A expectativa é o maior obstáculo.** Quem vive pelo amanhã perde o hoje: \"dispõe do que está nas mãos da Fortuna e larga o que está nas suas.\"\n- **Três tempos.** O presente é breve, o futuro é incerto, o passado é certo. Só quem viveu bem consegue olhar para trás com prazer.\n- **Adiar é o maior desperdício.** Viva agora, não depois de \"resolver tudo\".\n- **O remédio:** tempo dedicado à filosofia, a conversar com os grandes pensadores. É o único tempo que se soma à vida em vez de ser roubado dela.",
+  "notesGenerated": true,
+  "translations": {
+    "en": {
+      "title": "On the Shortness of Life",
+      "synopsis": "In a letter to his friend Paulinus, Seneca argues that life is not short, we are the ones who waste it. A short Stoic text on time, pointless busyness and the art of living in the present.",
+      "quote": "It is not that we have a short space of time, but that we waste much of it.",
+      "quoteSource": "Chapter 1",
+      "notes": "- **Life is not short, we waste it.** It is long enough for great things if it is well invested.\n- **Time is the one asset we give away for free.** No one lets a neighbour take their land, yet everyone lets others take their time.\n- **The honest count.** Subtract from your age the time given to lenders, patrons, social duties and idleness. Far less life is left than years.\n- **Busy is not alive.** The *occupati* rush all day and only notice they never lived when life is over.\n- **Expectancy is the greatest hindrance.** Living for tomorrow loses today: \"You dispose of that which lies in the hands of Fortune, you let go that which lies in your own.\"\n- **Three periods.** The present is short, the future is doubtful, the past is certain. Only those who lived well can look back with pleasure.\n- **Putting things off is the biggest waste.** Live now, not after \"sorting everything out\".\n- **The remedy:** time given to philosophy, to conversation with the great thinkers. It is the only time that adds to life instead of being taken from it."
+    }
+  }
 }
