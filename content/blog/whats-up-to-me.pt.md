@@ -6,7 +6,7 @@ Parece pouco. Mas muda onde eu coloco a minha energia.
 
 ## Tudo tem uma parte que é minha
 
-Toca em qualquer coisa ali fora.
+Repara no que vai para o meio.
 
 ```demo
 stoic-control
