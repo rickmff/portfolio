@@ -53,7 +53,7 @@ export function StoicControl() {
   };
 
   return (
-    <figure className="demo-box demo-stoic-box">
+    <figure className="demo-box">
       <div className="demo-bar">
         <button
           type="button"

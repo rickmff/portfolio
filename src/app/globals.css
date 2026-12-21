@@ -3856,20 +3856,6 @@ button.book-read {
   position: relative;
   height: calc(var(--ring) * 2 + 96px);
   container-type: inline-size;
-}
-.demo-stoic-box .demo-bar {
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  z-index: 2;
-  margin: 0;
-}
-.demo-stoic {
-  --ring: min(32cqw, 160px);
-  --ry: var(--ring);
-  --gap: 2.15em;
-  position: relative;
-  height: calc(var(--ry) * 2 + 72px);
   font-size: 12px;
 }
 .demo-stoic-ring,
@@ -4012,13 +3998,6 @@ button.book-read {
   gap: 2px;
   max-width: 360px;
   margin: 4px auto 0;
-}
-.demo-weeks-controls {
-  max-width: 360px;
-  margin-top: 16px;
-}
-.demo-weeks-controls .demo-corner-math {
-  margin-left: auto;
 }
 .demo-weeks-row {
   height: 3px;
