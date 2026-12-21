@@ -12,7 +12,7 @@ Tap anything out there.
 stoic-control
 ```
 
-The rain isn't mine. The umbrella is. What people think of me isn't mine. My work is.
+The Wi-Fi going down isn't up to me. Having a backup is. What people think of me isn't mine. My work is.
 
 I spend a lot of time worrying about the outside part. It doesn't change because of that. The inside part does, and it's almost always smaller and easier than it looked.
 
@@ -38,6 +38,6 @@ Each row is a year. Each dot, a week. Seeing it like this makes me less willing 
 
 Then I got thinking about the other side. Stoicism tells me what to do with what isn't up to me: accept it and move on. It doesn't tell me how much of what happened was me and how much was luck.
 
-If a project works, was it my part, or did the rain help? If it fails, was it a bad call or just bad luck? The Stoics called this Fortune, and said not to depend on it. But to not depend on it, I first need to see where it is.
+If a project works, was it my part, or did the market help? If it fails, was it a bad call or just bad luck? The Stoics called this Fortune, and said not to depend on it. But to not depend on it, I first need to see where it is.
 
 That's what two books I'm reading now are about, *The Drunkard's Walk* and *Fooled by Randomness*. Taleb, by the way, gives Seneca's letters to his trader friends. That's the next post.

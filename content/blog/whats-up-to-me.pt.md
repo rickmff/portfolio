@@ -12,7 +12,7 @@ Toca em qualquer coisa ali fora.
 stoic-control
 ```
 
-A chuva não é minha. O guarda-chuva é. O que pensam de mim não é meu. O meu trabalho é.
+A internet cair não depende de mim. Ter um plano B depende. O que pensam de mim não é meu. O meu trabalho é.
 
 Eu gasto muito tempo preocupado com a parte de fora. Ela não muda por isso. A parte de dentro muda, e quase sempre é menor e mais fácil do que parecia.
 
@@ -38,6 +38,6 @@ Cada linha é um ano. Cada pontinho, uma semana. Ver assim me deixa menos dispos
 
 Aí eu fiquei pensando no outro lado. O estoicismo me diz o que fazer com o que não depende de mim: aceitar e seguir. Mas não me diz quanto do que aconteceu foi eu e quanto foi sorte.
 
-Se um projeto dá certo, foi a minha parte ou foi a chuva que ajudou? Se dá errado, foi decisão ruim ou só azar? Os estoicos chamavam isso de Fortuna, e diziam para não depender dela. Só que, para não depender, eu preciso primeiro enxergar onde ela está.
+Se um projeto dá certo, foi a minha parte ou foi o mercado que ajudou? Se dá errado, foi decisão ruim ou só azar? Os estoicos chamavam isso de Fortuna, e diziam para não depender dela. Só que, para não depender, eu preciso primeiro enxergar onde ela está.
 
 É disso que tratam dois livros que estão comigo agora, *O Andar do Bêbado* e *Iludidos pelo Acaso*. O Taleb, aliás, recomenda as cartas do Sêneca aos amigos traders. Fica para o próximo post.
