@@ -10,10 +10,16 @@ import { GARLAND_STYLE, HOLIDAY } from "./config";
  * when the visitor opts out, sleeps when scrolled away or the tab is hidden, and draws one still
  * frame under prefers-reduced-motion. No WebGL2: nothing renders, the page is unchanged.
  *
- * Entrance (uIntro, seconds since the shader went live): the middle swag grows in from both
- * hanging points, the side drapes unroll from the header out to the edges and the wreath grows
- * round the avatar from its bow, the rope tapering at the growing end. Every ornament pops in
- * with a small overshoot as the front passes it. Under reduced motion it starts fully grown.
+ * The shader only draws. Where things hang is worked out on the CPU each frame (see `start`):
+ * - Entrance: each swag drops in from above the page under gravity, its hooks catch it, the
+ *   middle overshoots and bounces two or three times before it settles, and the needles shiver
+ *   from the jolt. The wreath drops onto the avatar the same way and rocks on it.
+ * - After that a breeze keeps everything swaying: the swags drift with gusts that travel across
+ *   the page, and each bauble is a real pendulum on its string, pushed by that wind and by the
+ *   rope moving under it, so it lags and swings on its own.
+ * - The baubles answer the pointer: brushing past one pushes it the way the cursor was going,
+ *   a click sends it swinging hard, sweeps a glint across it and throws out a few sparks.
+ * Under reduced motion the garland is drawn once, settled, with no pointer response.
  */
 
 const VERT = `#version 300 es
@@ -25,12 +31,14 @@ precision highp float;
 uniform vec2 uRes;
 uniform float uDpr;
 uniform float uTime;
-uniform float uIntro;
 uniform float uScale;
 uniform vec2 uP[9];
-uniform vec3 uHang[3];
+uniform vec4 uBob[9];
+uniform vec4 uBobLook[9];
+uniform float uShake[3];
 uniform vec2 uBows[3];
 uniform vec3 uWreath;
+uniform vec3 uWreathPose;
 uniform float uLights;
 uniform vec3 uPine;
 uniform vec3 uRed;
@@ -42,6 +50,7 @@ const vec3 WARM = vec3(1.0, 0.86, 0.58);
 const vec3 BARK = vec3(0.36, 0.22, 0.13);
 
 float aa;
+float shake;
 
 float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -54,18 +63,6 @@ float noise(vec2 p) {
 vec4 over(vec4 top, vec4 base) { return vec4(top.rgb + base.rgb * (1.0 - top.a), top.a + base.a * (1.0 - top.a)); }
 vec4 paint(vec3 c, float a) { return vec4(c * a, a); }
 float fill(float d) { return smoothstep(aa, -aa, d); }
-
-float reveal(float delay, float dur) {
-  float x = clamp((uIntro - delay) / dur, 0.0, 1.0);
-  return (1.0 - pow(1.0 - x, 3.0)) * 1.15;
-}
-float shown(float P, float s) { return smoothstep(s, s + 0.06, P); }
-float pop(float P, float s) {
-  float e = clamp((P - s) / 0.12, 0.0, 1.0) - 1.0;
-  return e <= -1.0 ? 0.0 : 1.0 + 2.70158 * e * e * e + 1.70158 * e * e;
-}
-vec2 grow(vec2 p, vec2 at, float e) { return at + (p - at) / max(e, 0.001); }
-float along(int k, float t) { return k == 1 ? 1.0 - abs(2.0 * t - 1.0) : t; }
 
 vec2 bez(vec2 a, vec2 b, vec2 c, float t) { float s = 1.0 - t; return s * s * a + 2.0 * s * t * b + t * t * c; }
 vec2 bezd(vec2 a, vec2 b, vec2 c, float t) { return 2.0 * (1.0 - t) * (b - a) + 2.0 * t * (c - b); }
@@ -91,7 +88,7 @@ float closest(vec2 p, vec2 a, vec2 b, vec2 c) {
 vec4 needles(vec2 l, float r, float slant, float pitch, float seed, vec3 dark, vec3 tip, vec4 col) {
   float side = l.y < 0.0 ? 1.0 : -1.0;
   float ay = abs(l.y);
-  float sw = sin(uTime * 1.15 + l.x * 0.045 + seed * 2.7) * 0.75 * uScale * clamp(ay / r, 0.0, 1.0);
+  float sw = (sin(uTime * 1.15 + l.x * 0.045 + seed * 2.7) * 0.75 + shake * 2.2 * sin(l.x * 0.07 + seed * 3.1)) * uScale * clamp(ay / r, 0.0, 1.0);
   float u = (l.x + sw + ay * slant * side) / pitch + seed * 13.0;
   float cell = floor(u);
   float h = hash(cell * 1.37 + seed * 71.0 + (side > 0.0 ? 0.0 : 517.0));
@@ -108,7 +105,7 @@ vec4 needles(vec2 l, float r, float slant, float pitch, float seed, vec3 dark, v
 }
 
 vec4 pinecone(vec2 p, vec2 at, vec2 dir, float seed, vec4 col) {
-  float sw = sin(uTime * (0.85 + 0.3 * hash(seed)) + seed * 4.0) * 0.16;
+  float sw = sin(uTime * (0.85 + 0.3 * hash(seed)) + seed * 4.0) * 0.16 + shake * 0.5;
   dir = vec2(dir.x * cos(sw) - dir.y * sin(sw), dir.x * sin(sw) + dir.y * cos(sw));
   vec2 q = p - at;
   vec2 ax = vec2(dir.y, -dir.x);
@@ -126,7 +123,7 @@ vec4 berries(vec2 p, vec2 at, float seed, vec4 col) {
   for (int i = 0; i < 3; i++) {
     float fi = float(i);
     vec2 c = at + vec2(cos(fi * 2.1 + seed * 6.0), sin(fi * 2.1 + seed * 6.0)) * 2.1 * uScale;
-    c += vec2(sin(uTime * 1.6 + seed * 3.0 + fi * 2.0), cos(uTime * 1.3 + seed + fi)) * 0.35 * uScale;
+    c += vec2(sin(uTime * 1.6 + seed * 3.0 + fi * 2.0), cos(uTime * 1.3 + seed + fi) + shake * 3.0) * 0.35 * uScale;
     float r = (1.9 + 0.3 * hash(seed + fi)) * uScale;
     vec2 n = (p - c) / r;
     float shade = clamp(0.95 - 0.45 * n.y + 0.2 * n.x, 0.5, 1.1);
@@ -153,9 +150,8 @@ vec4 bulb(vec2 p, vec2 at, vec2 dir, float id, vec4 col) {
   return over(paint(g, fill(glass * 1.6 * uScale)), col);
 }
 
-vec4 bauble(vec2 p, vec2 top, float len, float r, float seed, vec4 col) {
-  float sw = 0.07 * sin(uTime * (0.8 + 0.5 * seed) + seed * 6.0);
-  vec2 dir = vec2(sin(sw), cos(sw));
+vec4 bauble(vec2 p, vec2 top, float ang, float len, float r, float seed, float flash, float hover, vec4 col) {
+  vec2 dir = vec2(sin(ang), cos(ang));
   vec2 c = top + dir * (len + r + 1.4 * uScale);
   col = over(paint(vec3(0.0), 0.10 * smoothstep(r * 1.25, r * 0.4, length((p - c - vec2(2.0, 3.5) * uScale) * vec2(1.0, 1.15)))), col);
   vec2 rel = p - top;
@@ -178,6 +174,9 @@ vec4 bauble(vec2 p, vec2 top, float len, float r, float seed, vec4 col) {
     vec3 b = base * (0.28 + 0.85 * dif) + vec3(1.0) * (spec * 0.9 + env * 0.5) + base * fres * 0.35;
     if (seed > 0.72) b = mix(b, vec3(0.98), smoothstep(0.04, 0.0, abs(n.y + 0.08 + 0.12 * sin(n.x * 9.0))) * 0.5);
     if (seed >= 0.4 && seed <= 0.72) b *= 0.85 + 0.15 * step(0.12, abs(n.y - 0.05));
+    b = mix(b, b * 1.15 + vec3(0.05), hover);
+    float sweep = clamp(flash / 0.5, 0.0, 1.0);
+    b = mix(b, vec3(1.0), smoothstep(0.22, 0.0, abs((n.x - n.y) * 0.7 - mix(-1.5, 1.5, sweep))) * (1.0 - sweep) * 0.85);
     col = over(paint(b, fill((sqrt(rr) - 1.0) * r)), col);
   }
   vec2 cap = top + dir * (len + 0.6 * uScale);
@@ -189,9 +188,32 @@ vec4 bauble(vec2 p, vec2 top, float len, float r, float seed, vec4 col) {
   return col;
 }
 
+vec4 sparks(vec2 p, vec2 top, float ang, float len, float r, float flash, float seed, vec4 col) {
+  if (flash >= 0.9) return col;
+  vec2 c = top + vec2(sin(ang), cos(ang)) * (len + r + 1.4 * uScale);
+  float x = flash / 0.9;
+  float e = 1.0 - pow(1.0 - x, 3.0);
+  float fade = 1.0 - x * x;
+  float d = length(p - c);
+  col = over(paint(vec3(1.0, 0.9, 0.6), exp(-pow(d / (r * 1.7), 2.0)) * 0.4 * fade), col);
+  col = over(paint(vec3(1.0, 0.92, 0.7), fill(abs(d - r - 18.0 * uScale * e) - 0.6) * 0.5 * fade), col);
+  for (int i = 0; i < 8; i++) {
+    float fi = float(i);
+    float a = fi * 0.785 + seed * 6.0 + (hash(fi + seed * 13.0) - 0.5) * 0.6;
+    float reach = r + (10.0 + 13.0 * hash(fi * 3.1 + seed)) * uScale * e;
+    vec2 sp = c + vec2(cos(a), sin(a)) * reach + vec2(0.0, 12.0 * uScale * x * x);
+    vec2 q = (p - sp) / ((3.0 + 2.2 * hash(fi + 7.0)) * uScale * (1.0 - 0.45 * x));
+    float star = max(exp(-(q.x * q.x * 12.0 + q.y * q.y) * 1.6), exp(-(q.x * q.x + q.y * q.y * 12.0) * 1.6));
+    float twinkle = 0.65 + 0.35 * sin(flash * 34.0 + fi * 2.3);
+    vec3 sc = mix(vec3(0.96, 0.66, 0.16), vec3(1.0, 0.95, 0.8), exp(-dot(q, q) * 8.0));
+    col = over(paint(sc, min(1.0, star * 1.3) * fade * twinkle), col);
+  }
+  return col;
+}
+
 vec4 bow(vec2 p, vec2 at, vec4 col) {
   vec2 q = (p - at) / (uScale * 1.35);
-  float rot = sin(uTime * 0.8 + at.x * 0.05) * 0.07;
+  float rot = sin(uTime * 0.8 + at.x * 0.05) * 0.07 + shake * 0.22;
   q = vec2(q.x * cos(rot) + q.y * sin(rot), -q.x * sin(rot) + q.y * cos(rot));
   float sx = sign(q.x);
   vec2 lq = vec2(abs(q.x) - 4.4, q.y + 0.4);
@@ -295,9 +317,9 @@ void main() {
   for (int k = 0; k < 3; k++) {
     vec2 a = uP[k * 3], b = uP[k * 3 + 1], c = uP[k * 3 + 2];
     if (a == c) continue;
-    b += vec2(1.6 * sin(uTime * 0.37 + float(k)), 2.6 * sin(uTime * 0.5 + float(k) * 2.1));
-    vec2 lo = min(min(a, b), c) - 46.0, hi = max(max(a, b), c) + 46.0;
+    vec2 lo = min(min(a, b), c) - 64.0, hi = max(max(a, b), c) + 64.0;
     if (any(lessThan(p, lo)) || any(greaterThan(p, hi))) continue;
+    shake = uShake[k];
     float len = 0.5 * (distance(a, b) + distance(b, c) + distance(a, c));
 
     float t = closest(p, a, b, c);
@@ -325,20 +347,16 @@ void main() {
       }
       continue;
     }
-    float P = k == 1 ? reveal(0.0, 2.4) : reveal(0.3, 2.6);
-    float vis = shown(P, along(k, t));
     float wob = noise(vec2(l.x * 0.06, float(k) * 9.0));
-    float r = (9.5 + 3.0 * wob) * uScale * vis;
+    float r = (9.5 + 3.0 * wob) * uScale;
 
-    if (vis > 0.01) {
-      float sh = length(p - (pt + vec2(1.5, 5.5) * uScale));
-      col = over(paint(vec3(0.05, 0.1, 0.07), 0.16 * smoothstep(r * 1.25, r * 0.35, sh)), col);
+    float sh = length(p - (pt + vec2(1.5, 5.5) * uScale));
+    col = over(paint(vec3(0.05, 0.1, 0.07), 0.16 * smoothstep(r * 1.25, r * 0.35, sh)), col);
 
-      col = over(paint(deep * 0.8, fill(abs(l.y + 0.5 * uScale) - r * 0.55)), col);
-      col = needles(l, r * 1.02, 1.25, 1.55 * uScale, 0.0 + float(k), deep, mid, col);
-      col = needles(l, r * 0.92, -0.85, 1.75 * uScale, 0.37 + float(k), deep * 1.2, mix(mid, tip, 0.5), col);
-      col = needles(l + vec2(0.0, -0.8 * uScale), r * 0.74, 1.6, 2.05 * uScale, 0.71 + float(k), mid, tip, col);
-    }
+    col = over(paint(deep * 0.8, fill(abs(l.y + 0.5 * uScale) - r * 0.55)), col);
+    col = needles(l, r * 1.02, 1.25, 1.55 * uScale, 0.0 + float(k), deep, mid, col);
+    col = needles(l, r * 0.92, -0.85, 1.75 * uScale, 0.37 + float(k), deep * 1.2, mix(mid, tip, 0.5), col);
+    col = needles(l + vec2(0.0, -0.8 * uScale), r * 0.74, 1.6, 2.05 * uScale, 0.71 + float(k), mid, tip, col);
 
     float decoSpacing = 56.0 * uScale;
     float di = floor(l.x / decoSpacing);
@@ -349,13 +367,11 @@ void main() {
       float sd = (ii + 0.3 + 0.4 * hash(id + 9.0)) * decoSpacing;
       float td = sd / len;
       if (td < 0.06 || td > 0.94) continue;
-      float e = pop(P, along(k, td));
-      if (e <= 0.0) continue;
       vec2 dp = bez(a, b, c, td);
       vec2 dn = down(normalize(bezd(a, b, c, td)));
       vec2 pc = dp + dn * 2.0 * uScale, bc = dp + dn * (h < 0.46 ? -3.5 : 3.0) * uScale;
-      if (h < 0.3) col = pinecone(grow(p, pc, e), pc, dn, id, col);
-      else if (h < 0.62) col = berries(grow(p, bc, e), bc, id, col);
+      if (h < 0.3) col = pinecone(p, pc, dn, id, col);
+      else if (h < 0.62) col = berries(p, bc, id, col);
     }
 
     float spacing = 19.0 * uScale;
@@ -365,39 +381,37 @@ void main() {
       float li = base + float(j);
       if (li < 0.0 || li >= N) continue;
       float ti = (li + 0.5) / N;
-      float e = pop(P, along(k, ti));
-      if (e <= 0.0) continue;
       vec2 ni = down(normalize(bezd(a, b, c, ti)));
       float id = li + float(k) * 97.0;
       float side = mod(li, 2.0) < 1.0 ? -1.0 : 1.0;
       vec2 lp = bez(a, b, c, ti) + ni * side * (4.0 + 2.5 * hash(id + 3.0)) * uScale;
       vec2 ld = normalize(ni * side * 0.8 + vec2(hash(id) - 0.5, 0.6));
-      col = bulb(grow(p, lp, e), lp, ld, id, col);
+      col = bulb(p, lp, ld, id, col);
     }
 
-    vec3 hg = uHang[k];
     for (int j = 0; j < 3; j++) {
-      float ht = j == 0 ? hg.x : j == 1 ? hg.y : hg.z;
-      if (ht < 0.0) continue;
-      float e = pop(P, along(k, ht));
-      if (e <= 0.0) continue;
-      float seed = hash(float(k * 3 + j) + 3.1);
-      vec2 top = bez(a, b, c, ht) + vec2(0.0, 5.0 * uScale);
-      float rad = (j == 1 ? 8.0 : 6.4 + seed * 1.2) * uScale;
-      col = bauble(grow(p, top, e), top, (j == 1 ? 16.0 : 8.0 + 6.0 * seed) * uScale, rad, seed, col);
+      vec4 bo = uBob[k * 3 + j];
+      if (bo.w <= 0.0) continue;
+      vec4 lk = uBobLook[k * 3 + j];
+      col = bauble(p, bo.xy, bo.z, bo.w, lk.x, lk.y, lk.z, lk.w, col);
+      col = sparks(p, bo.xy, bo.z, bo.w, lk.x, lk.z, lk.y, col);
     }
 
     vec2 bw = uBows[k];
     vec2 b0 = bez(a, b, c, bw.x) + vec2(0.0, 2.0 * uScale), b1 = bez(a, b, c, bw.y) + vec2(0.0, 2.0 * uScale);
-    float e0 = pop(P, along(k, bw.x)), e1 = pop(P, along(k, bw.y));
-    if (bw.x >= 0.0 && e0 > 0.0) col = bow(grow(p, b0, e0), b0, col);
-    if (bw.y >= 0.0 && e1 > 0.0) col = bow(grow(p, b1, e1), b1, col);
+    if (bw.x >= 0.0) col = bow(p, b0, col);
+    if (bw.y >= 0.0) col = bow(p, b1, col);
   }
 
   if (uWreath.z > 0.0) {
     vec2 wc = uWreath.xy;
     float R = uWreath.z;
-    vec2 q = p - wc;
+    vec2 pivot = wc - vec2(0.0, R);
+    vec2 rel = p - pivot - vec2(0.0, uWreathPose.x);
+    float cw = cos(uWreathPose.y), sw = sin(uWreathPose.y);
+    vec2 pw = pivot + vec2(cw * rel.x + sw * rel.y, -sw * rel.x + cw * rel.y);
+    shake = uWreathPose.z;
+    vec2 q = pw - wc;
     float dist = length(q);
     if (uLights > 0.5 && dist < R + 30.0) {
       float ang = atan(-q.x, -q.y);
@@ -412,47 +426,32 @@ void main() {
         float tilt = (hash(id + 3.0) - 0.5) * 1.1;
         vec2 hang = normalize(out_ * 0.6 + vec2(0.0, 0.7));
         vec2 dir = vec2(hang.x * cos(tilt) - hang.y * sin(tilt), hang.x * sin(tilt) + hang.y * cos(tilt));
-        col = c9(p, wc + out_ * Rb, dir, id, 0.62 + 0.14 * hash(id + 5.0), col);
+        col = c9(pw, wc + out_ * Rb, dir, id, 0.62 + 0.14 * hash(id + 5.0), col);
       }
     } else if (uLights < 0.5 && dist < R + 26.0) {
-      float Pw = reveal(0.15, 2.2);
-      float raw = atan(-q.x, -q.y);
-      float wv = shown(Pw, 1.0 - abs(raw) / 3.1416);
-      float r0 = R * 0.235;
-      float r = r0 * wv;
-      if (wv > 0.01) {
-        col = over(paint(vec3(0.05, 0.1, 0.07), 0.15 * smoothstep(r * 1.4, r * 0.3, abs(length(q - vec2(1.0, 3.0)) - R))), col);
-        float ang = raw + sin(uTime * 0.5) * 0.03;
-        vec2 l = vec2(ang * R, dist - R);
-        col = over(paint(deep * 0.8, fill(abs(l.y) - r * 0.5)), col);
-        col = needles(l, r * 1.05, 1.25, 1.45, 3.0, deep, mid, col);
-        col = needles(l, r * 0.95, -0.85, 1.65, 3.37, deep * 1.2, mix(mid, tip, 0.5), col);
-        col = needles(l + vec2(0.0, 0.6), r * 0.75, 1.6, 1.9, 3.71, mid, tip, col);
-      }
+      float r = R * 0.235;
+      col = over(paint(vec3(0.05, 0.1, 0.07), 0.15 * smoothstep(r * 1.4, r * 0.3, abs(length(q - vec2(1.0, 3.0)) - R))), col);
+      float ang = atan(-q.x, -q.y) + sin(uTime * 0.5) * 0.03;
+      vec2 l = vec2(ang * R, dist - R);
+      col = over(paint(deep * 0.8, fill(abs(l.y) - r * 0.5)), col);
+      col = needles(l, r * 1.05, 1.25, 1.45, 3.0, deep, mid, col);
+      col = needles(l, r * 0.95, -0.85, 1.65, 3.37, deep * 1.2, mix(mid, tip, 0.5), col);
+      col = needles(l + vec2(0.0, 0.6), r * 0.75, 1.6, 1.9, 3.71, mid, tip, col);
       for (int i = 0; i < 9; i++) {
         float a = (float(i) + 0.5) / 9.0 * 6.2832 - 3.1416;
         if (abs(abs(a) - 3.1416) < 0.5) continue;
-        float e = pop(Pw, 1.0 - abs(a) / 3.1416);
-        if (e <= 0.0) continue;
         float side = mod(float(i), 2.0) < 1.0 ? -1.0 : 1.0;
         vec2 dir = vec2(-sin(a), -cos(a));
-        vec2 at = wc + dir * (R + side * r0 * 0.45);
-        col = bulb(grow(p, at, e), at, dir * side, float(i) + 400.0, col);
+        col = bulb(pw, wc + dir * (R + side * r * 0.45), dir * side, float(i) + 400.0, col);
       }
       float berryAng[3] = float[3](-0.9, 1.6, -2.2);
       float berrySeed[3] = float[3](11.0, 23.0, 37.0);
       for (int i = 0; i < 3; i++) {
         float a = berryAng[i];
-        float e = pop(Pw, 1.0 - abs(a) / 3.1416);
-        vec2 at = wc + vec2(-sin(a), -cos(a)) * R;
-        if (e > 0.0) col = berries(grow(p, at, e), at, berrySeed[i], col);
+        col = berries(pw, wc + vec2(-sin(a), -cos(a)) * R, berrySeed[i], col);
       }
-      vec2 cone = wc + vec2(-sin(0.5), -cos(0.5)) * R;
-      float ec = pop(Pw, 1.0 - 0.5 / 3.1416);
-      if (ec > 0.0) col = pinecone(grow(p, cone, ec), cone, vec2(-sin(0.5), -cos(0.5)), 5.0, col);
-      vec2 knot = wc + vec2(0.0, R + 0.5);
-      float eb = pop(Pw, 0.0);
-      if (eb > 0.0) col = bow(grow(p, knot, eb), knot, col);
+      col = pinecone(pw, wc + vec2(-sin(0.5), -cos(0.5)) * R, vec2(-sin(0.5), -cos(0.5)), 5.0, col);
+      col = bow(pw, wc + vec2(0.0, R + 0.5), col);
     }
   }
 
@@ -519,6 +518,111 @@ function layout(w: number) {
   };
 }
 
+type Layout = ReturnType<typeof layout>;
+
+/*
+ * Motion, in CSS pixels and seconds. One gravity drives both the drop and the baubles' pendulums,
+ * so a bauble falling with its rope feels no pull and only starts to swing once the hooks catch.
+ */
+const G = 1200;
+const STEP = 1 / 240;
+const DAMP = 0.9;
+const GUST = 150;
+const DROP_AT = [0.12, 0, 0.2];
+const WREATH_AT = 0.32;
+/** Per bauble slot (three per swag): below 0.4 red, below 0.72 gold, else silver; also sets size. */
+const SEEDS = [0.22, 0.6, 0, 0.55, 0.12, 0.86, 0.3, 0.9, 0];
+
+const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
+const smooth = (a: number, b: number, x: number) => {
+  const t = clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+/** A damped bounce that leaves 0 moving forward and peaks at 1: the rope after it is caught. */
+const settle = (t: number) => (t > 0 ? (Math.exp(-2.6 * t) * Math.sin(6 * t)) / 0.554 : 0);
+/** A short, fast tremor: the needles and bows right after a knock. */
+const jolt = (t: number) => (t > 0 ? Math.exp(-4 * t) * Math.sin(16 * t) : 0);
+/** Two slow gusts that roll across the page from left to right. */
+const wind = (t: number, x: number) => 0.62 * Math.sin(t * 1.55 - x * 0.0042) + 0.38 * Math.sin(t * 0.83 - x * 0.0019 + 1.3);
+
+function bez(p: ArrayLike<number>, o: number, t: number) {
+  const s = 1 - t;
+  return [s * s * p[o] + 2 * s * t * p[o + 2] + t * t * p[o + 4], s * s * p[o + 1] + 2 * s * t * p[o + 3] + t * t * p[o + 5]];
+}
+
+/**
+ * Where the swags hang `t` seconds after the garland went live. Each one starts lifted out of
+ * sight, falls freely, is caught by its hooks (the points above the top edge) and bounces on its
+ * own sag, then drifts with the wind. `landed[k]` is the time since swag k was caught.
+ */
+function hang(g: Layout, t: number, out: Float32Array, landed: Float32Array) {
+  const s = g.points;
+  for (let k = 0; k < 3; k++) {
+    const o = k * 6;
+    const ax = s[o], ay = s[o + 1], bx = s[o + 2], by = s[o + 3], cx = s[o + 4], cy = s[o + 5];
+    if (ax === cx && ay === cy) {
+      for (let i = 0; i < 6; i++) out[o + i] = s[o + i];
+      landed[k] = 99;
+      continue;
+    }
+    const lift = Math.max(ay, by, cy) + 70 * g.scale;
+    const fall = Math.sqrt((2 * lift) / G);
+    const x = clamp((t - DROP_AT[k]) / fall, 0, 1);
+    const up = lift * (1 - x * x);
+    const since = t - DROP_AT[k] - fall;
+    const sag = by - (ay + cy) / 2;
+    const bounce = settle(since);
+    const air = smooth(0.4, 2.6, since);
+    const w = wind(t, bx) * air;
+    const w2 = wind(t * 1.3 + 2, bx + 300) * air;
+    out[o] = ax;
+    out[o + 1] = ay - up;
+    out[o + 2] = bx + 0.12 * sag * w;
+    out[o + 3] = by - up + sag * (0.2 * bounce + 0.04 * w2);
+    out[o + 4] = cx;
+    out[o + 5] = cy - up + (cy > 0 ? sag * (0.1 * bounce + 0.03 * w) : 0);
+    landed[k] = since;
+  }
+}
+
+/** The wreath drops onto the avatar, rocks about the top of it and then sways a little. */
+function wreathPose(g: Layout, t: number): [number, number, number] {
+  const [wx, wy, R] = g.wreath;
+  if (R <= 0) return [0, 0, 0];
+  const lift = wy + R + 60;
+  const fall = Math.sqrt((2 * lift) / G);
+  const x = clamp((t - WREATH_AT) / fall, 0, 1);
+  const since = t - WREATH_AT - fall;
+  return [
+    -lift * (1 - x * x) + 0.15 * R * settle(since),
+    0.1 * settle(since - 0.05) + 0.03 * wind(t, wx) * smooth(0.4, 2.6, since),
+    jolt(since),
+  ];
+}
+
+function size(i: number, scale: number) {
+  const seed = SEEDS[i];
+  const big = i % 3 === 1;
+  return { len: (big ? 16 : 8 + 6 * seed) * scale, r: (big ? 8 : 6.4 + 1.2 * seed) * scale };
+}
+
+type Bob = {
+  k: number;
+  th: number;
+  w: number;
+  tx: number;
+  ty: number;
+  vx: number;
+  vy: number;
+  warm: number;
+  hot: boolean;
+  hover: number;
+  clickAt: number;
+  x: number;
+  y: number;
+  r: number;
+};
+
 function compile(gl: WebGL2RenderingContext, type: number, src: string) {
   const s = gl.createShader(type);
   if (!s) return null;
@@ -554,17 +658,77 @@ function start(canvas: HTMLCanvasElement) {
 
   const loc = (n: string) => gl.getUniformLocation(prog, n);
   const uRes = loc("uRes"), uDpr = loc("uDpr"), uTime = loc("uTime"), uScale = loc("uScale");
-  const uIntro = loc("uIntro");
-  const uP = loc("uP"), uHang = loc("uHang"), uBows = loc("uBows"), uWreath = loc("uWreath");
+  const uP = loc("uP"), uBows = loc("uBows"), uWreath = loc("uWreath"), uWreathPose = loc("uWreathPose");
+  const uBob = loc("uBob"), uBobLook = loc("uBobLook"), uShake = loc("uShake");
   gl.uniform1f(loc("uLights"), GARLAND_STYLE === "lights" ? 1 : 0);
   const css = getComputedStyle(canvas);
   gl.uniform3fv(loc("uPine"), toRgb(css.getPropertyValue("--nt-pine").trim() || "#2f6f4f"));
   gl.uniform3fv(loc("uRed"), toRgb(css.getPropertyValue("--accent").trim() || "#e5484d"));
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const root = document.documentElement;
   let raf = 0;
   let visible = true;
   const t0 = performance.now();
+  const age = () => (performance.now() - t0) / 1000;
+
+  const pts = new Float32Array(18), work = new Float32Array(18);
+  const landed = new Float32Array(3), workLanded = new Float32Array(3);
+  const shake = new Float32Array(3), kickAt = [-99, -99, -99];
+  const bobA = new Float32Array(36), bobB = new Float32Array(36);
+  const bobs: Bob[] = SEEDS.map((seed, i) => ({
+    k: Math.floor(i / 3),
+    th: (i % 2 ? 1 : -1) * (0.05 + 0.06 * seed),
+    w: 0,
+    tx: 0,
+    ty: 0,
+    vx: 0,
+    vy: 0,
+    warm: 0,
+    hot: false,
+    hover: 0,
+    clickAt: -99,
+    x: -1e4,
+    y: -1e4,
+    r: 0,
+  }));
+  let g = layout(canvas.clientWidth);
+  let simT = 0;
+  let last = 0;
+
+  const advance = (t: number) => {
+    if (t - simT > 0.25) {
+      simT = t - STEP;
+      for (const b of bobs) b.warm = 0;
+    }
+    while (simT + STEP <= t) {
+      simT += STEP;
+      hang(g, simT, work, workLanded);
+      for (let i = 0; i < 9; i++) {
+        const ht = g.hang[i];
+        if (ht < 0) continue;
+        const b = bobs[i];
+        const [x, y0] = bez(work, b.k * 6, ht);
+        const y = y0 + 5 * g.scale;
+        const vx = (x - b.tx) / STEP, vy = (y - b.ty) / STEP;
+        const ax = clamp((vx - b.vx) / STEP, -2e5, 2e5), ay = clamp((vy - b.vy) / STEP, -2e5, 2e5);
+        const ready = b.warm >= 2;
+        b.warm++;
+        b.tx = x;
+        b.ty = y;
+        b.vx = b.warm > 1 ? vx : 0;
+        b.vy = b.warm > 1 ? vy : 0;
+        if (!ready) continue;
+        const { len, r } = size(i, g.scale);
+        const L = len + r + 1.4 * g.scale;
+        const air = smooth(0.4, 2.6, workLanded[b.k]);
+        const gust = GUST * air * (wind(simT, x) + 0.2 * Math.sin(simT * (4.6 + 0.4 * SEEDS[i]) + i * 1.7));
+        const gx = gust - ax, gy = G - ay;
+        b.w += ((gx * Math.cos(b.th) - gy * Math.sin(b.th)) / L - DAMP * b.w) * STEP;
+        b.th = clamp(b.th + b.w * STEP, -1.9, 1.9);
+      }
+    }
+  };
 
   const draw = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -575,17 +739,47 @@ function start(canvas: HTMLCanvasElement) {
       canvas.height = bh;
     }
     gl.viewport(0, 0, bw, bh);
-    const g = layout(w);
+    g = layout(w);
+    const calm = still.matches;
+    const t = calm ? 99 : age();
+    const dt = clamp(t - last, 0, 0.1);
+    last = t;
+    if (!calm) advance(t);
+    hang(g, t, pts, landed);
+
+    for (let i = 0; i < 9; i++) {
+      const b = bobs[i];
+      const ht = g.hang[i];
+      if (ht < 0) {
+        bobA[i * 4 + 3] = 0;
+        b.x = b.y = -1e4;
+        continue;
+      }
+      b.hover += ((b.hot ? 1 : 0) - b.hover) * Math.min(1, dt * 10);
+      const { len, r } = size(i, g.scale);
+      const th = calm ? 0 : b.th;
+      const [x, y0] = bez(pts, b.k * 6, ht);
+      const y = y0 + 5 * g.scale;
+      const L = len + r + 1.4 * g.scale;
+      b.x = x + Math.sin(th) * L;
+      b.y = y + Math.cos(th) * L;
+      b.r = r;
+      bobA.set([x, y, th, len], i * 4);
+      bobB.set([r * (1 + 0.08 * b.hover), SEEDS[i], t - b.clickAt, b.hover], i * 4);
+    }
+    for (let k = 0; k < 3; k++) shake[k] = jolt(landed[k]) + 0.7 * jolt(t - kickAt[k]);
+
     gl.uniform2f(uRes, w, h);
     gl.uniform1f(uDpr, dpr);
     gl.uniform1f(uScale, g.scale);
-    gl.uniform2fv(uP, g.points);
-    gl.uniform3fv(uHang, g.hang);
+    gl.uniform2fv(uP, pts);
+    gl.uniform4fv(uBob, bobA);
+    gl.uniform4fv(uBobLook, bobB);
+    gl.uniform1fv(uShake, shake);
     gl.uniform2fv(uBows, g.bows);
     gl.uniform3fv(uWreath, g.wreath);
-    const age = (performance.now() - t0) / 1000;
-    gl.uniform1f(uTime, still.matches ? 1.3 : age);
-    gl.uniform1f(uIntro, still.matches ? 99 : age);
+    gl.uniform3fv(uWreathPose, wreathPose(g, t));
+    gl.uniform1f(uTime, calm ? 1.3 : t);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -599,6 +793,55 @@ function start(canvas: HTMLCanvasElement) {
     if (!raf) loop();
   };
 
+  /*
+   * The canvas stays click-through, so the page under it keeps every click; the baubles listen on
+   * the window instead and only react, never consume the event.
+   */
+  let px = 0, pt = 0, pointing = false;
+  const at = (e: PointerEvent) => {
+    const box = canvas.getBoundingClientRect();
+    return [e.clientX - box.left, e.clientY - box.top];
+  };
+  const onMove = (e: PointerEvent) => {
+    if (e.pointerType === "touch" || still.matches) return;
+    const [x, y] = at(e);
+    const now = e.timeStamp;
+    const vx = pt && now > pt ? ((x - px) * 1000) / Math.max(8, now - pt) : 0;
+    px = x;
+    pt = now;
+    let any = false;
+    for (const b of bobs) {
+      const inside = Math.hypot(x - b.x, y - b.y) < b.r + 4;
+      if (inside && !b.hot) {
+        const dir = Math.abs(vx) > 30 ? Math.sign(vx) : Math.sign(b.x - x) || 1;
+        b.w += dir * clamp(Math.abs(vx) * 0.005, 2.8, 5.5);
+      }
+      b.hot = inside;
+      any ||= inside;
+    }
+    if (any !== pointing) {
+      pointing = any;
+      root.style.cursor = any ? "pointer" : "";
+    }
+    if (any) wake();
+  };
+  const onDown = (e: PointerEvent) => {
+    if (still.matches) return;
+    const [x, y] = at(e);
+    const b = bobs.find((o) => Math.hypot(x - o.x, y - o.y) < o.r + 6);
+    if (!b) return;
+    b.w += (Math.sign(b.x - x) || 1) * 8.5;
+    b.clickAt = age();
+    kickAt[b.k] = b.clickAt;
+    wake();
+  };
+  const onOut = (e: PointerEvent) => {
+    if (e.relatedTarget) return;
+    for (const b of bobs) b.hot = false;
+    if (pointing) root.style.cursor = "";
+    pointing = false;
+  };
+
   const io = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     wake();
@@ -608,6 +851,9 @@ function start(canvas: HTMLCanvasElement) {
   ro.observe(canvas);
   document.addEventListener("visibilitychange", wake);
   still.addEventListener("change", wake);
+  window.addEventListener("pointermove", onMove, { passive: true });
+  window.addEventListener("pointerdown", onDown, { passive: true });
+  window.addEventListener("pointerout", onOut, { passive: true });
   loop();
 
   return () => {
@@ -616,6 +862,10 @@ function start(canvas: HTMLCanvasElement) {
     ro.disconnect();
     document.removeEventListener("visibilitychange", wake);
     still.removeEventListener("change", wake);
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerdown", onDown);
+    window.removeEventListener("pointerout", onOut);
+    if (pointing) root.style.cursor = "";
     delete canvas.dataset.live;
     gl.getExtension("WEBGL_lose_context")?.loseContext();
   };

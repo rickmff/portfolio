@@ -111,7 +111,7 @@
 }
 
 /* With the shader running, the wreath it draws around the avatar replaces the static holly, which
-   fades out while the wreath grows in. */
+   fades out while the wreath drops onto the avatar. */
 [data-holiday="natal"] .nt-holly {
   transition: opacity 0.5s var(--ease-soft);
 }
@@ -129,7 +129,10 @@
    - the run (--nt-run, same length and delay as the crossing): one hop near the middle of the
      screen with a crouch, a stretch, a nose-up float, a squash on landing and a burst of snow. The
      ground shadow shrinks while airborne and the ski spray stops. Every run-clock keyframe uses
-     the same percentages, so keep them in step when changing the hop. */
+     the same percentages, so keep them in step when changing the hop.
+   The squirrel box alone takes the pointer (Skier.tsx brakes the clocks on hover). Hover bounces
+   it on the spot and wags the tail; a click flips it backwards, so the strip is tall enough for
+   the jump and the turn to clear its top edge. */
 .nt-skier {
   display: none;
 }
@@ -138,7 +141,7 @@
     display: block;
     position: fixed;
     inset: auto 0 0 0;
-    height: 100px;
+    height: 170px;
     z-index: 16;
     overflow: hidden;
     pointer-events: none;
@@ -157,11 +160,34 @@
   transform-origin: 53.5% 98%;
   animation: nt-hop var(--nt-run) linear 0.3s infinite both;
 }
+.nt-trick {
+  transform-origin: 53.5% 60%;
+}
+.nt-perk {
+  transform-origin: 53.5% 98%;
+}
 .nt-sq {
   position: relative;
   aspect-ratio: 330 / 283;
   transform-origin: 53.5% 98%;
   animation: nt-push var(--nt-push) var(--ease-soft) infinite;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.is-hi .nt-perk {
+  animation: nt-perk 0.52s infinite;
+}
+.is-hi .nt-sq-wag {
+  animation: nt-wag 0.26s ease-in-out infinite alternate;
+}
+.is-hi .nt-spray {
+  visibility: hidden;
+}
+.is-flip .nt-trick {
+  animation: nt-flip 1.3s both;
+}
+.is-flip .nt-pop {
+  animation: nt-pop 0.48s cubic-bezier(0.2, 0.7, 0.3, 1) 0.8s;
 }
 .nt-sq-layer,
 .nt-sq-joint {
@@ -172,6 +198,7 @@
   background: center / 100% 100% no-repeat;
 }
 .nt-sq-tail-hop,
+.nt-sq-wag,
 .nt-sq-tail {
   transform-origin: 32% 79.4%;
 }
@@ -223,7 +250,8 @@
   animation: nt-shadow var(--nt-run) linear 0.3s infinite both;
 }
 .nt-spray,
-.nt-land {
+.nt-land,
+.nt-burst {
   position: absolute;
   inset: 0;
 }
@@ -231,7 +259,8 @@
   animation: nt-spray var(--nt-run) linear 0.3s infinite both;
 }
 .nt-puff,
-.nt-chunk {
+.nt-chunk,
+.nt-pop {
   position: absolute;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -284,6 +313,40 @@
   --dx: 18px;
   --dy: -7px;
   left: 80%;
+}
+
+.nt-pop {
+  left: 46%;
+  top: 88%;
+  width: 10%;
+  opacity: 0;
+}
+.nt-pop:nth-child(1) {
+  --dx: -22px;
+  --dy: -10px;
+  left: 18%;
+}
+.nt-pop:nth-child(2) {
+  --dx: -12px;
+  --dy: -20px;
+  left: 30%;
+  width: 8%;
+}
+.nt-pop:nth-child(3) {
+  --dx: 2px;
+  --dy: -24px;
+  width: 7%;
+}
+.nt-pop:nth-child(4) {
+  --dx: 14px;
+  --dy: -18px;
+  left: 64%;
+  width: 9%;
+}
+.nt-pop:nth-child(5) {
+  --dx: 24px;
+  --dy: -8px;
+  left: 78%;
 }
 
 @media (max-width: 640px) {
@@ -532,5 +595,74 @@
     opacity: 0;
     scale: 1.8;
     translate: -140% -70%;
+  }
+}
+@keyframes nt-perk {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg) scale(1, 1);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  42% {
+    transform: translateY(-18%) rotate(-4deg) scale(0.97, 1.04);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  80% {
+    transform: translateY(0) rotate(0deg) scale(1, 1);
+    animation-timing-function: ease-out;
+  }
+  88% {
+    transform: translateY(0) rotate(1deg) scale(1.07, 0.9);
+    animation-timing-function: ease-in-out;
+  }
+}
+@keyframes nt-wag {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes nt-flip {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1, 1);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
+  }
+  11% {
+    transform: translateY(6%) rotate(8deg) scale(1.1, 0.84);
+    animation-timing-function: cubic-bezier(0.15, 0.6, 0.35, 1);
+  }
+  36% {
+    transform: translateY(-80%) rotate(-190deg) scale(1, 1);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.4);
+  }
+  61% {
+    transform: translateY(0) rotate(-360deg) scale(1, 1);
+    animation-timing-function: ease-out;
+  }
+  67% {
+    transform: translateY(0) rotate(-362deg) scale(1.12, 0.82);
+    animation-timing-function: ease-in-out;
+  }
+  76% {
+    transform: translateY(0) rotate(-359deg) scale(0.97, 1.04);
+    animation-timing-function: ease-in-out;
+  }
+  84%,
+  100% {
+    transform: translateY(0) rotate(-360deg) scale(1, 1);
+  }
+}
+@keyframes nt-pop {
+  from {
+    opacity: 1;
+    translate: 0 0;
+    scale: 0.5;
+  }
+  to {
+    opacity: 0;
+    translate: var(--dx) var(--dy);
+    scale: 1.3;
   }
 }
