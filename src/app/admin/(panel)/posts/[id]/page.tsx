@@ -35,6 +35,7 @@ export default async function EditPost({ params }: { params: Promise<{ id: strin
         value={p?.translations}
         fields={[
           { name: "title", label: "Title" },
+          { name: "topic", label: "Topic" },
           { name: "excerpt", label: "Excerpt", rows: 2 },
           { name: "body", label: "Body", markdown: true, blocks: true },
         ]}
@@ -43,7 +44,8 @@ export default async function EditPost({ params }: { params: Promise<{ id: strin
         <Props>
           <Check name="published" label="Published" icon="globe" defaultChecked={p?.published ?? false} />
           <DateTime name="publishedAt" label="Publish date" defaultValue={toLocalInput(p?.publishedAt)} hint="A future date schedules the post." />
-          <Text name="tags" label="Tags" icon="tag" defaultValue={p?.tags} placeholder="infra, product" />
+          <Text name="topic" label="Topic" icon="tag" defaultValue={p?.topic} placeholder="Design" hint="One subject, shown on the post and the blog list." />
+          <Text name="tags" label="Keywords" icon="tag" defaultValue={p?.tags} placeholder="infra, product" hint="For search engines only, not shown." />
           <Text name="slug" label="Slug" icon="link" defaultValue={p?.slug} placeholder="From the title" hint="Leave empty to generate from the title." />
           <Area name="excerpt" label="Excerpt" defaultValue={p?.excerpt} hint="Used in RSS and link previews." />
           <ImageField label="Banner" current={p?.bannerUrl} hint="Wide, about 2:1. Also shown when hovering the post on the blog list." />

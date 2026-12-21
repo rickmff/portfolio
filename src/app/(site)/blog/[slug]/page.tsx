@@ -59,6 +59,7 @@ export default async function PostPage({ params }: Props) {
             dateModified: post.updatedAt.toISOString(),
             inLanguage: locale === "pt" ? "pt-BR" : "en",
             keywords: tagList(post.tags),
+            ...(post.topic && { articleSection: post.topic }),
             wordCount: post.body.split(/\s+/).filter(Boolean).length,
             timeRequired: `PT${minutes}M`,
             author: { "@type": "Person", "@id": PERSON_ID, name: settings.name, url: SITE_URL },
@@ -73,7 +74,8 @@ export default async function PostPage({ params }: Props) {
         ]}
       />
       <header className="wrap page-title reveal">
-        <p className="eyebrow" style={{ margin: 0 }}>
+        <p className="eyebrow post-eyebrow" style={{ margin: 0 }}>
+          {post.topic ? <span className="topic-tag">{post.topic}</span> : null}
           {date.format(post.publishedAt!)} · {t.blog.minRead(minutes)}
         </p>
         <h1>{post.title}</h1>
