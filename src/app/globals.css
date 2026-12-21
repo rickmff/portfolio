@@ -3840,11 +3840,23 @@ button.book-read {
   justify-content: center;
   margin-top: 14px;
 }
-.demo-stoic {
-  --ring: min(42cqw, 170px);
+.demo-stoic-box {
   position: relative;
-  height: 380px;
   container-type: inline-size;
+}
+.demo-stoic-box .demo-bar {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 2;
+  margin: 0;
+}
+.demo-stoic {
+  --ring: min(32cqw, 160px);
+  --ry: var(--ring);
+  --gap: 2.15em;
+  position: relative;
+  height: calc(var(--ry) * 2 + 72px);
   font-size: 12px;
 }
 .demo-stoic-ring,
@@ -3857,12 +3869,12 @@ button.book-read {
 }
 .demo-stoic-ring {
   width: calc(var(--ring) * 2);
-  aspect-ratio: 1;
+  height: calc(var(--ry) * 2);
   outline: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent);
 }
 .demo-stoic-core {
-  width: 200px;
-  aspect-ratio: 1;
+  width: calc(var(--ring) * 1.25);
+  height: calc(var(--ry) * 1.25);
   background: color-mix(in srgb, var(--ink) 6%, var(--bg));
 }
 .demo-stoic-pair {
@@ -3871,13 +3883,13 @@ button.book-read {
 .demo-stoic-chip {
   position: absolute;
   left: calc(50% + var(--cx) * var(--ring));
-  top: calc(50% + var(--cy) * var(--ring));
+  top: calc(50% + var(--cy) * var(--ry));
   translate: -50% -50%;
   width: max-content;
-  max-width: 124px;
   padding: 5px 11px;
   font: inherit;
   line-height: 1.25;
+  white-space: nowrap;
   text-align: center;
   color: var(--ink);
   background: var(--bg);
@@ -3902,15 +3914,13 @@ button.demo-stoic-chip:hover {
   z-index: 1;
   opacity: 0;
   pointer-events: none;
-  white-space: nowrap;
-  max-width: none;
   color: var(--bg);
   background: var(--ink);
   box-shadow: none;
 }
 .demo-stoic-pair.is-split .is-in {
   left: 50%;
-  top: calc(50% + var(--iy));
+  top: calc(50% + var(--iy) * var(--gap));
   opacity: 1;
 }
 .demo-stoic-pair.is-split .is-out {
@@ -3919,6 +3929,16 @@ button.demo-stoic-chip:hover {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
 }
 @container (max-width: 380px) {
+  /* Narrow: a wider ring (side chips may use the box padding) and a tighter answer stack,
+     so the stacked answers clear the side chips. */
+  .demo-stoic {
+    --ring: 40cqw;
+    --gap: 1.8em;
+  }
+  .demo-stoic-chip.is-in {
+    font-size: 10.5px;
+    padding: 3px 8px;
+  }
   .demo-stoic-chip {
     font-size: 11px;
     padding: 4px 9px;
@@ -3929,6 +3949,13 @@ button.demo-stoic-chip:hover {
   gap: 2px;
   max-width: 360px;
   margin: 4px auto 0;
+}
+.demo-weeks-controls {
+  max-width: 360px;
+  margin-top: 16px;
+}
+.demo-weeks-controls .demo-corner-math {
+  margin-left: auto;
 }
 .demo-weeks-row {
   height: 3px;

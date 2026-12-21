@@ -49,7 +49,7 @@ export function StoicControl() {
   const total = split.filter(Boolean).length;
 
   return (
-    <figure className="demo-box">
+    <figure className="demo-box demo-stoic-box">
       <div className="demo-bar">
         <button
           type="button"
@@ -71,7 +71,7 @@ export function StoicControl() {
           const pos = {
             "--cx": Math.cos(angle).toFixed(4),
             "--cy": Math.sin(angle).toFixed(4),
-            "--iy": `${(order[i] - (total - 1) / 2) * 2.15}em`,
+            "--iy": (order[i] - (total - 1) / 2).toFixed(2),
           } as React.CSSProperties;
           return (
             <div key={outside} className={`demo-stoic-pair${on ? " is-split" : ""}`} style={pos}>
@@ -110,7 +110,7 @@ export function StoicWeeks() {
           <span key={y} className={`demo-weeks-row${y < age ? " is-gone" : ""}`} style={{ transitionDelay: `${Math.abs(y - age) * 12}ms` }} />
         ))}
       </div>
-      <div className="demo-corner-controls">
+      <div className="demo-corner-controls demo-weeks-controls">
         <input
           type="range"
           className="demo-range"
