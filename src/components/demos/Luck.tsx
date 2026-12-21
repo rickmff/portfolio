@@ -13,7 +13,7 @@ const COPY = {
     play: "Play",
     replay: "Play again",
     year: "year",
-    managers: "fund managers flipping coins",
+    managers: "people flipping coins",
   },
   pt: {
     pick: "Qual é aleatória?",
@@ -24,7 +24,7 @@ const COPY = {
     play: "Rodar",
     replay: "Rodar de novo",
     year: "ano",
-    managers: "gestores jogando moeda",
+    managers: "pessoas jogando moeda",
   },
 } as const;
 
