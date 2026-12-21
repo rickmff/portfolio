@@ -10,8 +10,6 @@ const COPY = {
     scale: "Time scale",
     scales: ["year", "quarter", "month", "day", "hour", "minute", "second"],
     up: "up",
-    play: "Play",
-    replay: "Play again",
     year: "year",
     managers: "people flipping coins",
   },
@@ -21,8 +19,6 @@ const COPY = {
     scale: "Escala de tempo",
     scales: ["ano", "trimestre", "mês", "dia", "hora", "minuto", "segundo"],
     up: "no azul",
-    play: "Rodar",
-    replay: "Rodar de novo",
     year: "ano",
     managers: "pessoas jogando moeda",
   },
@@ -92,12 +88,6 @@ const DiceIcon = () => (
 const PenIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" />
-  </svg>
-);
-
-const PlayIcon = ({ again }: { again: boolean }) => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {again ? <path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" /> : <path d="M7 5v14l12-7L7 5Z" />}
   </svg>
 );
 
@@ -240,7 +230,8 @@ export function LuckManagers() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [year, setYear] = useState(0);
   const [alive, setAlive] = useState(MANAGERS);
-  const [running, setRunning] = useState(false);
+  const [inView, setInView] = useState(false);
+  const restart = useRef(0);
   const died = useRef<Int8Array>(new Int8Array(MANAGERS).fill(-1));
   const fade = useRef<Float32Array>(new Float32Array(MANAGERS).fill(1));
   const frame = useRef(0);
@@ -286,13 +277,13 @@ export function LuckManagers() {
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
-  const play = () => {
+  const play = useCallback(() => {
     cancelAnimationFrame(frame.current);
+    window.clearTimeout(restart.current);
     died.current.fill(-1);
     fade.current.fill(1);
     setYear(0);
     setAlive(MANAGERS);
-    setRunning(true);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const perYear = reduced ? 0 : 900;
     let y = 0;
@@ -318,23 +309,33 @@ export function LuckManagers() {
       const done = y >= YEARS && k >= 1;
       draw(done);
       if (done) {
-        setRunning(false);
+        if (!reduced) restart.current = window.setTimeout(play, 3200);
         return;
       }
       frame.current = requestAnimationFrame(tick);
     };
     frame.current = requestAnimationFrame(tick);
-  };
+  }, [draw]);
 
-  const label = year === 0 ? c.play : c.replay;
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!inView) return;
+    play();
+    return () => {
+      cancelAnimationFrame(frame.current);
+      window.clearTimeout(restart.current);
+    };
+  }, [inView, play]);
 
   return (
     <figure className="demo-box">
-      <div className="demo-bar">
-        <button type="button" className="demo-btn demo-icon-btn" aria-label={label} title={label} disabled={running} onClick={play}>
-          <PlayIcon again={year > 0} />
-        </button>
-      </div>
       <canvas ref={canvas} className="demo-managers" role="img" aria-label={`${fmt(MANAGERS)} ${c.managers}`} />
       <output className="demo-corner-math demo-managers-count is-tabular">
         <span>

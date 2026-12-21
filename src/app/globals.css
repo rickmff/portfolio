@@ -3886,16 +3886,6 @@ button.book-read {
   justify-content: center;
   margin-top: 14px;
 }
-.demo-box:has(> .demo-stoic) {
-  position: relative;
-}
-.demo-box:has(> .demo-stoic) > .demo-bar {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  margin: 0;
-  z-index: 1;
-}
 .demo-stoic {
   --ring: min(24cqw, 132px);
   --core: calc(var(--ring) * 0.5);
@@ -3975,14 +3965,9 @@ button.book-read {
   color: var(--ink);
   background: none;
   border: 0;
-  cursor: pointer;
-  pointer-events: auto;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 3px;
   transition:
     color 0.6s var(--ease-soft),
-    text-decoration-color 0.3s var(--ease-soft);
+    text-decoration-color 0.6s var(--ease-soft);
 }
 [data-side="right"] > .demo-stoic-label {
   translate: 0 -50%;
@@ -3996,12 +3981,12 @@ button.book-read {
 [data-side="bottom"] > .demo-stoic-label {
   translate: -50% 0;
 }
-.demo-stoic-label:hover {
-  text-decoration-color: currentColor;
+.demo-stoic-label {
+  text-decoration: line-through;
+  text-decoration-color: transparent;
 }
 .demo-stoic-item.is-in .demo-stoic-label {
   color: color-mix(in srgb, var(--ink) 30%, transparent);
-  text-decoration-line: line-through;
   text-decoration-color: currentColor;
 }
 .demo-stoic-center {
