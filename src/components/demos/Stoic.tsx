@@ -25,7 +25,7 @@ const COPY = {
       ["Um cliente some", "Como eu respondo"],
       ["A papelada da imigração", "Separar os papéis cedo"],
       ["Saudade de casa", "Ligar para a família"],
-      ["O mercado de tech", "O que eu aprendo"],
+      ["Mercado de tech", "O que eu aprendo"],
     ],
     age: "Idade",
     weeks: "semanas pela frente",
@@ -74,12 +74,12 @@ export function StoicControl() {
         <div className={`demo-stoic-core${any ? " is-on" : ""}`} aria-hidden="true" />
         {c.pairs.map(([outside], i) => {
           const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
-          const pos = {
-            "--cx": Math.cos(angle).toFixed(4),
-            "--cy": Math.sin(angle).toFixed(4),
-          } as React.CSSProperties;
+          const cx = Math.cos(angle);
+          const cy = Math.sin(angle);
+          const side = Math.abs(cx) < 0.3 ? (cy < 0 ? "top" : "bottom") : cx > 0 ? "right" : "left";
+          const pos = { "--cx": cx.toFixed(4), "--cy": cy.toFixed(4) } as React.CSSProperties;
           return (
-            <div key={outside} className={`demo-stoic-item${split[i] ? " is-in" : ""}`} style={pos}>
+            <div key={outside} className={`demo-stoic-item${split[i] ? " is-in" : ""}`} data-side={side} style={pos}>
               <span className="demo-stoic-dot" aria-hidden="true" />
               <button type="button" className="demo-stoic-label" aria-pressed={split[i]} onClick={() => toggle(i)}>
                 {outside}
