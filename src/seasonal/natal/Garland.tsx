@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { chime, prime, unlock } from "./chime";
 import { GARLAND_STYLE, HOLIDAY } from "./config";
 
 /*
@@ -17,8 +18,10 @@ import { GARLAND_STYLE, HOLIDAY } from "./config";
  * - After that a breeze keeps everything swaying: the swags drift with gusts that travel across
  *   the page, and each bauble is a real pendulum on its string, pushed by that wind and by the
  *   rope moving under it, so it lags and swings on its own.
- * - The baubles answer the pointer: brushing past one pushes it the way the cursor was going,
- *   a click sends it swinging hard, sweeps a glint across it and throws out a few sparks.
+ * - The baubles answer the pointer: brushing past one pushes it the way the cursor was going and
+ *   rings the next note of Jingle Bells (chime.ts); a click sends it swinging hard, sweeps a glint
+ *   across it and throws out a few sparks. On a phone a tap does both. The note that ends the
+ *   tune sets every bauble swinging and sparkling at once.
  * Under reduced motion the garland is drawn once, settled, with no pointer response.
  */
 
@@ -616,6 +619,7 @@ type Bob = {
   vy: number;
   warm: number;
   hot: boolean;
+  rang: boolean;
   hover: number;
   clickAt: number;
   x: number;
@@ -686,6 +690,7 @@ function start(canvas: HTMLCanvasElement) {
     vy: 0,
     warm: 0,
     hot: false,
+    rang: false,
     hover: 0,
     clickAt: -99,
     x: -1e4,
@@ -802,6 +807,18 @@ function start(canvas: HTMLCanvasElement) {
     const box = canvas.getBoundingClientRect();
     return [e.clientX - box.left, e.clientY - box.top];
   };
+  const ring = (b: Bob, press: boolean) => {
+    const end = chime((b.x / Math.max(1, canvas.clientWidth)) * 1.4 - 0.7, press);
+    if (end === null) return;
+    b.rang = true;
+    if (!end) return;
+    const now = age();
+    bobs.forEach((o, i) => {
+      o.w += (i % 2 ? 1 : -1) * 4;
+      o.clickAt = now;
+    });
+    kickAt.fill(now);
+  };
   const onMove = (e: PointerEvent) => {
     if (e.pointerType === "touch" || still.matches) return;
     const [x, y] = at(e);
@@ -815,7 +832,9 @@ function start(canvas: HTMLCanvasElement) {
       if (inside && !b.hot) {
         const dir = Math.abs(vx) > 30 ? Math.sign(vx) : Math.sign(b.x - x) || 1;
         b.w += dir * clamp(Math.abs(vx) * 0.005, 2.8, 5.5);
+        ring(b, false);
       }
+      if (!inside) b.rang = false;
       b.hot = inside;
       any ||= inside;
     }
@@ -826,6 +845,7 @@ function start(canvas: HTMLCanvasElement) {
     if (any) wake();
   };
   const onDown = (e: PointerEvent) => {
+    if (e.pointerType !== "touch") prime();
     if (still.matches) return;
     const [x, y] = at(e);
     const b = bobs.find((o) => Math.hypot(x - o.x, y - o.y) < o.r + 6);
@@ -833,6 +853,7 @@ function start(canvas: HTMLCanvasElement) {
     b.w += (Math.sign(b.x - x) || 1) * 8.5;
     b.clickAt = age();
     kickAt[b.k] = b.clickAt;
+    if (e.pointerType === "touch" || !b.rang) ring(b, true);
     wake();
   };
   const onOut = (e: PointerEvent) => {
@@ -853,6 +874,8 @@ function start(canvas: HTMLCanvasElement) {
   still.addEventListener("change", wake);
   window.addEventListener("pointermove", onMove, { passive: true });
   window.addEventListener("pointerdown", onDown, { passive: true });
+  window.addEventListener("pointerup", unlock, { passive: true });
+  window.addEventListener("keydown", prime, { passive: true });
   window.addEventListener("pointerout", onOut, { passive: true });
   loop();
 
@@ -864,6 +887,8 @@ function start(canvas: HTMLCanvasElement) {
     still.removeEventListener("change", wake);
     window.removeEventListener("pointermove", onMove);
     window.removeEventListener("pointerdown", onDown);
+    window.removeEventListener("pointerup", unlock);
+    window.removeEventListener("keydown", prime);
     window.removeEventListener("pointerout", onOut);
     if (pointing) root.style.cursor = "";
     delete canvas.dataset.live;
