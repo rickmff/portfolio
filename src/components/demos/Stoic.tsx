@@ -115,7 +115,7 @@ export function StoicWeeks() {
           <span key={y} className={`demo-weeks-row${y < age ? " is-gone" : ""}`} style={{ transitionDelay: `${Math.abs(y - age) * 12}ms` }} />
         ))}
       </div>
-      <div className="demo-corner-controls">
+      <div className="demo-corner-controls demo-weeks-controls">
         <input
           type="range"
           className="demo-range"
