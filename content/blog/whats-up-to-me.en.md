@@ -6,7 +6,7 @@ Sounds small. But it changes where I put my energy.
 
 ## Everything has a part that's mine
 
-Tap anything out there.
+Watch what moves to the middle.
 
 ```demo
 stoic-control
