@@ -9,7 +9,7 @@ const COPY = {
     pairs: [
       ["What people think", "My work"],
       ["Rain", "Umbrella"],
-      ["Traffic", "Leave early"],
+      ["Wi-Fi goes down", "Have a backup"],
       ["A client leaves", "How I answer"],
       ["Getting sick", "Sleep well"],
       ["The market", "How much I risk"],
@@ -22,7 +22,7 @@ const COPY = {
     pairs: [
       ["O que pensam de mim", "Meu trabalho"],
       ["Chuva", "Guarda-chuva"],
-      ["Trânsito", "Sair mais cedo"],
+      ["A internet cai", "Ter um plano B"],
       ["Um cliente some", "Como eu respondo"],
       ["Ficar doente", "Dormir bem"],
       ["O mercado", "Quanto eu arrisco"],
