@@ -993,8 +993,10 @@ a {
   transition: width 0.3s var(--ease);
   flex: none;
 }
-.post-link:hover .dash {
-  width: 32px;
+@media (hover: hover) {
+  .post-link:hover .dash {
+    width: 32px;
+  }
 }
 /* The post's one subject, on the writing list and above the post title. */
 .topic-tag {
@@ -1040,22 +1042,64 @@ a {
     0 1px 2px rgb(0 0 0 / 0.18),
     0 3px 8px -4px rgb(0 0 0 / 0.3);
   transform-origin: 50% 100%;
-  transition: transform 0.4s var(--ease);
+  transition: transform 0.9s var(--ease-soft);
 }
-.post-books .book-thumb + .book-thumb {
+.post-books .book-chip {
+  position: relative;
+  display: block;
+  cursor: zoom-in;
+  transition: margin-left 0.9s var(--ease-soft);
+}
+.post-books .book-chip + .book-chip {
   margin-left: -0.35em;
+}
+@media (hover: hover) {
+  .post-link:hover .post-books .book-thumb {
+    transform: translateY(-2px);
+  }
+  .post-link:hover .post-books .book-chip + .book-chip {
+    margin-left: 0.15em;
+  }
+}
+/* A tapped cover grows a little and names its book. */
+.post-books .book-chip.is-picked {
+  z-index: 2;
+  cursor: zoom-out;
+}
+.post-link .post-books .book-chip.is-picked .book-thumb {
+  transform: translateY(-4px) scale(1.7);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.12),
+    0 2px 4px rgb(0 0 0 / 0.16),
+    0 10px 20px -8px rgb(0 0 0 / 0.35);
+}
+.book-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 26px);
+  padding: 5px 9px 4px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: 0;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  pointer-events: none;
   transition:
-    transform 0.4s var(--ease),
-    margin-left 0.4s var(--ease);
+    opacity 0.6s var(--ease-soft),
+    transform 0.9s var(--ease-soft);
 }
-.post-link:hover .post-books .book-thumb {
-  transform: translateY(-2px);
-}
-.post-link:hover .post-books .book-thumb + .book-thumb {
-  margin-left: 0.15em;
+.book-chip.is-picked .book-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 @media (prefers-reduced-motion: reduce) {
-  .post-books .book-thumb {
+  .post-books .book-thumb,
+  .post-books .book-chip,
+  .book-tip {
     transition: none;
   }
 }
@@ -1455,7 +1499,7 @@ a:hover .arrow[data-dir="out"] {
     0 1px 2px rgb(0 0 0 / 0.18),
     0 3px 8px -4px rgb(0 0 0 / 0.3);
   transform-origin: 50% 100%;
-  transition: transform 0.4s var(--ease);
+  transition: transform 0.9s var(--ease-soft);
 }
 .prose a.book-link:hover img.book-thumb,
 .prose a.book-link:focus-visible img.book-thumb {

@@ -13,7 +13,7 @@ export { slugify } from "./slug";
 export type ImageDims = Record<string, { width: number; height: number }>;
 
 /** A cited book's small cover, keyed by its shelf slug: the src and srcset the link thumbnail uses. */
-export type BookThumbs = Record<string, { src: string; srcSet?: string }>;
+export type BookThumbs = Record<string, { src: string; srcSet?: string; title: string }>;
 
 /** A link to a bookshelf page, in either language: /books/<slug> or /pt/books/<slug>. */
 export const BOOK_HREF = /^(?:\/pt)?\/books\/([a-z0-9-]+)\/?(?:[?#].*)?$/;

@@ -23,11 +23,11 @@ export async function bookThumbs(...markdown: string[]): Promise<BookThumbs> {
   for (const b of await getBooks()) {
     if (!slugs.has(b.slug) || !b.coverUrl) continue;
     if (!b.coverUrl.startsWith("/") && !BLOB_HOST.test(b.coverUrl)) {
-      out[b.slug] = { src: b.coverUrl };
+      out[b.slug] = { src: b.coverUrl, title: b.title };
       continue;
     }
     const { props } = getImageProps({ src: b.coverUrl, alt: "", width: THUMB_W, height: THUMB_W * 1.5 });
-    out[b.slug] = { src: props.src, srcSet: props.srcSet };
+    out[b.slug] = { src: props.src, srcSet: props.srcSet, title: b.title };
   }
   return out;
 }
