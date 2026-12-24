@@ -7,6 +7,7 @@ import Link from "@/components/LocaleLink";
 import { notFound } from "next/navigation";
 import { getPost, getSettings } from "@/lib/data";
 import { getDict, getLocale } from "@/lib/i18n/server";
+import { bookThumbs } from "@/lib/book-thumbs";
 import { imageDims } from "@/lib/image-dims";
 import { readingMinutes, renderMarkdown } from "@/lib/markdown";
 import { absoluteUrl, breadcrumbs, localeUrl, metaFor, PERSON_ID, profiles, SITE_URL, WEBSITE_ID } from "@/lib/seo";
@@ -88,7 +89,7 @@ export default async function PostPage({ params }: Props) {
         </div>
       ) : null}
       <div className="wrap">
-        <Prose html={renderMarkdown(post.body, await imageDims(post.body))} />
+        <Prose html={renderMarkdown(post.body, ...(await Promise.all([imageDims(post.body), bookThumbs(post.body)])))} />
         <aside className="prose post-author">
           <p className="post-author-line">
             <Link href="/about" rel="author">{settings.name}</Link>
