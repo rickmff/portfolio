@@ -28,6 +28,7 @@ export function PostLink({ href, title, topic, month, banner, video, meta, excer
   const clip = useRef<HTMLVideoElement>(null);
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [picked, setPicked] = useState<number | null>(null);
   const pos = useRef({ x: 0, y: 0, tx: 0, ty: 0, raf: 0 });
 
   useEffect(() => {
@@ -35,6 +36,19 @@ export function PostLink({ href, title, topic, month, banner, video, meta, excer
     const p = pos.current;
     return () => cancelAnimationFrame(p.raf);
   }, []);
+
+  // A picked cover lets go on any click elsewhere or on Escape.
+  useEffect(() => {
+    if (picked === null) return;
+    const close = () => setPicked(null);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    document.addEventListener("click", close);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", close);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [picked]);
 
   // The clip only plays while its card is showing, and starts over on every hover.
   useEffect(() => {
@@ -99,6 +113,7 @@ export function PostLink({ href, title, topic, month, banner, video, meta, excer
       }}
       onMouseMove={(e) => place(e)}
       onMouseLeave={() => setOpen(false)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setPicked(null)}
     >
       <span className="dash" />
       <span className="post-link-title">
@@ -106,9 +121,23 @@ export function PostLink({ href, title, topic, month, banner, video, meta, excer
           {title}
           {books.length ? (
             <span className="post-books" aria-hidden="true">
-              {books.map((b) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={b.src} className="book-thumb" src={b.src} srcSet={b.srcSet} alt="" width={20} height={30} loading="lazy" decoding="async" />
+              {books.map((b, i) => (
+                <span
+                  key={b.src}
+                  className={`book-chip${picked === i ? " is-picked" : ""}`}
+                  role="button"
+                  tabIndex={-1}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setOpen(false);
+                    setPicked(picked === i ? null : i);
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="book-thumb" src={b.src} srcSet={b.srcSet} alt="" width={20} height={30} loading="lazy" decoding="async" />
+                  <span className="book-tip">{b.title}</span>
+                </span>
               ))}
             </span>
           ) : null}
