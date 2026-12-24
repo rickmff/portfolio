@@ -12,6 +12,12 @@ export { slugify } from "./slug";
 
 export type ImageDims = Record<string, { width: number; height: number }>;
 
+/** A cited book's small cover, keyed by its shelf slug: the src and srcset the link thumbnail uses. */
+export type BookThumbs = Record<string, { src: string; srcSet?: string }>;
+
+/** A link to a bookshelf page, in either language: /books/<slug> or /pt/books/<slug>. */
+export const BOOK_HREF = /^(?:\/pt)?\/books\/([a-z0-9-]+)\/?(?:[?#].*)?$/;
+
 /** Public Vercel Blob URLs, where uploads live when the site runs on Vercel. */
 export const BLOB_HOST = /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i;
 
@@ -42,6 +48,7 @@ function imgTag(rawHref: string, rawAlt: string, dims?: ImageDims) {
 }
 
 let currentDims: ImageDims | undefined;
+let currentBooks: BookThumbs | undefined;
 
 /**
  * Full GitHub-flavoured Markdown: tables, task lists, strikethrough, footnotes, heading ids,
@@ -81,8 +88,15 @@ const md = new Marked(
       table(token) {
         return `<div class="table-wrap">${Renderer.prototype.table.call(this, token)}</div>`;
       },
+      // A link to a book on the shelf gets that book's cover as a small thumbnail before its title.
       // A link titled "preview:<image url>" shows that image on hover, like the award posts on About.
       link(token) {
+        const book = currentBooks?.[token.href.match(BOOK_HREF)?.[1] ?? ""];
+        if (book) {
+          const text = this.parser.parseInline(token.tokens);
+          const srcset = book.srcSet ? ` srcset="${attr(book.srcSet)}"` : "";
+          return `<a href="${attr(token.href)}" class="book-link"><img class="book-thumb" src="${attr(book.src)}"${srcset} alt="" width="20" height="30" loading="lazy" decoding="async" />${text}</a>`;
+        }
         const preview = token.title?.match(/^preview:(\S+)$/)?.[1];
         if (!preview) return Renderer.prototype.link.call(this, token);
         const text = this.parser.parseInline(token.tokens);
@@ -98,12 +112,14 @@ const md = new Marked(
 );
 
 /** Raw HTML in the source is allowed, but the result passes the allow-list in sanitize.ts before it is shown. */
-export function renderMarkdown(src: string, dims?: ImageDims) {
+export function renderMarkdown(src: string, dims?: ImageDims, books?: BookThumbs) {
   currentDims = dims;
+  currentBooks = books;
   try {
     return sanitizeHtml(md.parse(src, { async: false }));
   } finally {
     currentDims = undefined;
+    currentBooks = undefined;
   }
 }
 

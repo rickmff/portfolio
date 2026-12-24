@@ -1022,6 +1022,43 @@ a {
   justify-content: space-between;
   gap: 12px;
 }
+/* The covers of the books a post links to, fanned beside its title on the writing list. */
+.post-books {
+  display: inline-flex;
+  margin-left: 0.6em;
+  vertical-align: -0.28em;
+}
+.post-books .book-thumb {
+  display: block;
+  width: auto;
+  height: 1.3em;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 2px 3px 3px 2px;
+  box-shadow:
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.12),
+    0 1px 2px rgb(0 0 0 / 0.18),
+    0 3px 8px -4px rgb(0 0 0 / 0.3);
+  transform-origin: 50% 100%;
+  transition: transform 0.4s var(--ease);
+}
+.post-books .book-thumb + .book-thumb {
+  margin-left: -0.35em;
+  transition:
+    transform 0.4s var(--ease),
+    margin-left 0.4s var(--ease);
+}
+.post-link:hover .post-books .book-thumb {
+  transform: translateY(-2px);
+}
+.post-link:hover .post-books .book-thumb + .book-thumb {
+  margin-left: 0.15em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .post-books .book-thumb {
+    transition: none;
+  }
+}
 .post-eyebrow {
   display: flex;
   flex-wrap: wrap;
@@ -1400,6 +1437,33 @@ a:hover .arrow[data-dir="out"] {
 @media (hover: none) {
   .link-preview {
     display: none;
+  }
+}
+
+/* A link to a book on the shelf carries a tiny cover before the title. */
+.prose img.book-thumb {
+  display: inline-block;
+  width: auto;
+  height: 1.35em;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  margin: 0 0.4em 0 0.1em;
+  vertical-align: -0.3em;
+  border-radius: 2px 3px 3px 2px;
+  box-shadow:
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.12),
+    0 1px 2px rgb(0 0 0 / 0.18),
+    0 3px 8px -4px rgb(0 0 0 / 0.3);
+  transform-origin: 50% 100%;
+  transition: transform 0.4s var(--ease);
+}
+.prose a.book-link:hover img.book-thumb,
+.prose a.book-link:focus-visible img.book-thumb {
+  transform: translateY(-2px) rotate(-4deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .prose img.book-thumb {
+    transition: none;
   }
 }
 

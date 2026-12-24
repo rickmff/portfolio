@@ -3,9 +3,11 @@ import type { Post } from "@/db/schema";
 import type { Dict } from "@/lib/i18n/dict";
 import { readingMinutes } from "@/lib/markdown";
 import { peekVideo } from "@/lib/blog-peek";
+import { bookSlugs, bookThumbs } from "@/lib/book-thumbs";
 import { PostLink } from "./PostLink";
 
-export function WritingList({ posts, t }: { posts: Post[]; t: Dict }) {
+export async function WritingList({ posts, t }: { posts: Post[]; t: Dict }) {
+  const thumbs = await bookThumbs(...posts.map((p) => p.body));
   const month = new Intl.DateTimeFormat(t.intl, { month: "short" });
   const day = new Intl.DateTimeFormat(t.intl, { day: "numeric", month: "short", year: "numeric" });
   const byYear = new Map<number, Post[]>();
@@ -33,6 +35,7 @@ export function WritingList({ posts, t }: { posts: Post[]; t: Dict }) {
                 video={peekVideo(p.slug, t.intl)}
                 meta={`${t.blog.minRead(readingMinutes(p.body))} · ${day.format(p.publishedAt!)}`}
                 excerpt={p.excerpt}
+                books={bookSlugs(p.body).flatMap((slug) => thumbs[slug] ?? [])}
               />
               </div>
             ))}
