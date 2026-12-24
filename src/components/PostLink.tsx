@@ -5,6 +5,7 @@ import Link from "@/components/LocaleLink";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { PeekVideo } from "@/lib/blog-peek";
+import type { BookThumbs } from "@/lib/markdown";
 
 type Props = {
   href: string;
@@ -15,13 +16,14 @@ type Props = {
   video?: PeekVideo | null;
   meta: string;
   excerpt: string;
+  books?: BookThumbs[string][];
 };
 
 /**
  * A post on the writing list. On hover (pointer devices only) a small card trails the cursor
  * with the banner (or a looping clip of the post's demo), reading time, date and excerpt.
  */
-export function PostLink({ href, title, topic, month, banner, video, meta, excerpt }: Props) {
+export function PostLink({ href, title, topic, month, banner, video, meta, excerpt, books = [] }: Props) {
   const card = useRef<HTMLSpanElement>(null);
   const clip = useRef<HTMLVideoElement>(null);
   const [open, setOpen] = useState(false);
@@ -100,7 +102,17 @@ export function PostLink({ href, title, topic, month, banner, video, meta, excer
     >
       <span className="dash" />
       <span className="post-link-title">
-        <span>{title}</span>
+        <span className="post-link-name">
+          {title}
+          {books.length ? (
+            <span className="post-books" aria-hidden="true">
+              {books.map((b) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={b.src} className="book-thumb" src={b.src} srcSet={b.srcSet} alt="" width={20} height={30} loading="lazy" decoding="async" />
+              ))}
+            </span>
+          ) : null}
+        </span>
         {topic ? <span className="topic-tag">{topic}</span> : null}
       </span>
       <span className="mono" style={{ color: "var(--faint)" }}>{month}</span>

@@ -5,15 +5,19 @@ import { BLOB_HOST, BOOK_HREF, type BookThumbs } from "./markdown";
 
 const THUMB_W = 20;
 
+/** The shelf slugs a Markdown body links to, in reading order, each once. */
+export function bookSlugs(markdown: string) {
+  const found = [...markdown.matchAll(/\]\(\s*<?([^\s)>]+)/g)].map((m) => m[1].match(BOOK_HREF)?.[1]);
+  return [...new Set(found.filter((s): s is string => !!s))];
+}
+
 /**
- * The covers of the books a Markdown body links to, so each link can show a small thumbnail.
+ * The covers of the books one or more Markdown bodies link to, so each link can show a small thumbnail.
  * Local and Blob covers go through Next's optimiser at thumbnail size; other hosts are used as-is.
  * Books without a cover are left out and their links stay plain.
  */
-export async function bookThumbs(markdown: string): Promise<BookThumbs> {
-  const slugs = new Set(
-    [...markdown.matchAll(/\]\(\s*<?([^\s)>]+)/g)].map((m) => m[1].match(BOOK_HREF)?.[1]).filter(Boolean),
-  );
+export async function bookThumbs(...markdown: string[]): Promise<BookThumbs> {
+  const slugs = new Set(markdown.flatMap(bookSlugs));
   if (!slugs.size) return {};
   const out: BookThumbs = {};
   for (const b of await getBooks()) {
