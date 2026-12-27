@@ -4,6 +4,9 @@ import Image from "next/image";
 import Link from "@/components/LocaleLink";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
+import { localePath } from "@/lib/i18n/dict";
+import { useLocale } from "@/lib/i18n/client";
 import type { PeekVideo } from "@/lib/blog-peek";
 import type { BookThumbs } from "@/lib/markdown";
 
@@ -22,6 +25,8 @@ type Props = {
 /**
  * A post on the writing list. On hover (pointer devices only) a small card trails the cursor
  * with the banner (or a looping clip of the post's demo), reading time, date and excerpt.
+ * Hovering a book cover hides that card, grows the cover and names the book; a click opens its shelf page.
+ * On touch, the first tap names the book and a second tap on the same cover opens it.
  */
 export function PostLink({ href, title, topic, month, banner, video, meta, excerpt, books = [] }: Props) {
   const card = useRef<HTMLSpanElement>(null);
@@ -29,6 +34,9 @@ export function PostLink({ href, title, topic, month, banner, video, meta, excer
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
+  const [onBook, setOnBook] = useState(false);
+  const router = useRouter();
+  const locale = useLocale();
   const pos = useRef({ x: 0, y: 0, tx: 0, ty: 0, raf: 0 });
 
   useEffect(() => {
@@ -60,10 +68,12 @@ export function PostLink({ href, title, topic, month, banner, video, meta, excer
     } else v.pause();
   }, [open]);
 
+  const openBook = (slug: string) => router.push(localePath(locale, `/books/${slug}`));
+
   const follow = () => {
     const p = pos.current;
-    p.x += (p.tx - p.x) * 0.16;
-    p.y += (p.ty - p.y) * 0.16;
+    p.x += (p.tx - p.x) * 0.1;
+    p.y += (p.ty - p.y) * 0.1;
     if (card.current) card.current.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
     p.raf = Math.abs(p.tx - p.x) + Math.abs(p.ty - p.y) > 0.3 ? requestAnimationFrame(follow) : 0;
   };
@@ -84,7 +94,7 @@ export function PostLink({ href, title, topic, month, banner, video, meta, excer
 
   // Portalled to <body>: page wrappers animate transforms, which would trap a fixed element.
   const peek = (
-      <span ref={card} className={`post-peek${open ? " is-open" : ""}`} aria-hidden="true">
+      <span ref={card} className={`post-peek${open && !onBook ? " is-open" : ""}`} aria-hidden="true">
       <span className="post-peek-inner">
         {video ? (
           <span className="post-peek-banner post-peek-clip" style={{ aspectRatio: String(video.ratio) }}>
@@ -112,7 +122,10 @@ export function PostLink({ href, title, topic, month, banner, video, meta, excer
         setOpen(true);
       }}
       onMouseMove={(e) => place(e)}
-      onMouseLeave={() => setOpen(false)}
+      onMouseLeave={() => {
+        setOpen(false);
+        setOnBook(false);
+      }}
       onPointerLeave={(e) => e.pointerType === "mouse" && setPicked(null)}
     >
       <span className="dash" />
@@ -123,15 +136,17 @@ export function PostLink({ href, title, topic, month, banner, video, meta, excer
             <span className="post-books" aria-hidden="true">
               {books.map((b, i) => (
                 <span
-                  key={b.src}
+                  key={b.slug}
                   className={`book-chip${picked === i ? " is-picked" : ""}`}
-                  role="button"
+                  role="link"
                   tabIndex={-1}
+                  onMouseEnter={() => setOnBook(true)}
+                  onMouseLeave={() => setOnBook(false)}
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    setOpen(false);
-                    setPicked(picked === i ? null : i);
+                    if (window.matchMedia("(hover: hover)").matches || picked === i) openBook(b.slug);
+                    else setPicked(i);
                   }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
