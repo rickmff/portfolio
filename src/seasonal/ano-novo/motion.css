@@ -90,17 +90,10 @@
   }
 }
 
-/* Sparkles twinkle in turn; the party hat hops when the name is hovered. */
+/* Sparkles twinkle in turn. */
 @media (prefers-reduced-motion: no-preference) {
   [data-holiday="ano-novo"] .ny-sparkle {
     animation: ny-twinkle 2.6s var(--ease-soft) infinite;
-  }
-  [data-holiday="ano-novo"] .ny-hat {
-    transition: translate 0.5s var(--ease), rotate 0.5s var(--ease);
-  }
-  [data-holiday="ano-novo"] .site-brand:hover .ny-hat {
-    translate: -1px -3px;
-    rotate: -34deg;
   }
 }
 @keyframes ny-twinkle {

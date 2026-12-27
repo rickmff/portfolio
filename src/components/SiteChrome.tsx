@@ -4,7 +4,7 @@ import type { Dict } from "@/lib/i18n/dict";
 import type { SiteSettings } from "@/lib/settings";
 import { HalloweenOptOut, HalloweenSpider } from "@/seasonal/halloween"; // seasonal:halloween
 import { NatalHolly, NatalOptOut } from "@/seasonal/natal"; // seasonal:natal
-import { AnoNovoCountdown, AnoNovoHat, AnoNovoOptOut } from "@/seasonal/ano-novo"; // seasonal:ano-novo
+import { AnoNovoCountdown, AnoNovoOptOut } from "@/seasonal/ano-novo"; // seasonal:ano-novo
 
 export function SiteHeader({ settings, harness = false, t }: { settings: SiteSettings; harness?: boolean; t: Dict }) {
   return (
@@ -14,7 +14,6 @@ export function SiteHeader({ settings, harness = false, t }: { settings: SiteSet
         <img src="/profile.jpg?v=5" alt="" width={36} height={36} className="site-avatar" />
         <HalloweenSpider /> {/* seasonal:halloween */}
         <NatalHolly /> {/* seasonal:natal */}
-        <AnoNovoHat /> {/* seasonal:ano-novo */}
         {settings.name}
       </Link>
       <nav aria-label="Main">

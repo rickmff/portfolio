@@ -2,7 +2,7 @@ import "./tokens.css";
 import "./motion.css";
 import { GATE_SCRIPT } from "./gate";
 
-export { AnoNovoHat, AnoNovoSparkles } from "./Decorations";
+export { AnoNovoSparkles } from "./Decorations";
 export { AnoNovoConfetti } from "./Confetti";
 export { AnoNovoFireworks } from "./Fireworks";
 export { AnoNovoCountdown } from "./Countdown";
