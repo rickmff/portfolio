@@ -16,6 +16,7 @@ import { getDict } from "@/lib/i18n/server";
 import { metaFor } from "@/lib/seo";
 import { HalloweenBats } from "@/seasonal/halloween"; // seasonal:halloween
 import { NatalSnow } from "@/seasonal/natal"; // seasonal:natal
+import { AnoNovoSparkles } from "@/seasonal/ano-novo"; // seasonal:ano-novo
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,6 +43,7 @@ export default async function Home() {
       <section className="wrap hero">
         <HalloweenBats /> {/* seasonal:halloween */}
         <NatalSnow /> {/* seasonal:natal */}
+        <AnoNovoSparkles /> {/* seasonal:ano-novo */}
         <h1 className="sr-only">
           {settings.name} · {settings.role}
         </h1>

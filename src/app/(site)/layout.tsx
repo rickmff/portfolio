@@ -9,6 +9,7 @@ import { DICTS } from "@/lib/i18n/dict";
 import { getLocale } from "@/lib/i18n/server";
 import { pageMeta, personSchema, websiteSchema } from "@/lib/seo";
 import { NatalGarland, NatalSkier, NatalSnowfall } from "@/seasonal/natal"; // seasonal:natal
+import { AnoNovoConfetti, AnoNovoFireworks } from "@/seasonal/ano-novo"; // seasonal:ano-novo
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +46,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <NatalGarland /> {/* seasonal:natal */}
       <NatalSnowfall /> {/* seasonal:natal */}
       <NatalSkier /> {/* seasonal:natal */}
+      <AnoNovoFireworks /> {/* seasonal:ano-novo */}
+      <AnoNovoConfetti /> {/* seasonal:ano-novo */}
     </LocaleProvider>
   );
 }

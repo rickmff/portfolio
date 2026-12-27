@@ -1,0 +1,217 @@
+/* Confetti: a fixed, click-through layer under the site's overlays (z 20/60). Each piece falls on
+   `translate`, sways on `margin` and tumbles in 3D on its inner element, so the loops add up
+   without fighting over one property. Strips turning edge-on read as glints. */
+.ny-fall,
+.ny-fireworks {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-holiday="ano-novo"] .ny-fall {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+  }
+}
+
+.ny-bit {
+  position: absolute;
+  top: 0;
+  opacity: var(--a);
+  color: var(--c);
+  will-change: translate;
+  perspective: 60px;
+  animation:
+    ny-fall var(--fall) linear var(--delay) infinite,
+    ny-sway var(--sway) var(--ease-soft) var(--delay) infinite alternate;
+}
+.ny-bit i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  rotate: var(--tilt);
+  animation: ny-tumble var(--flip) linear var(--delay) infinite;
+}
+.ny-bit-strip {
+  width: calc(var(--s) * 0.42);
+  height: var(--s);
+}
+.ny-bit-strip i {
+  border-radius: 1px;
+  background: currentColor;
+}
+.ny-bit-dot {
+  width: var(--s);
+  height: var(--s);
+}
+.ny-bit-dot i {
+  border-radius: 50%;
+  background: currentColor;
+}
+.ny-bit-curl {
+  width: calc(var(--s) * 0.6);
+  height: calc(var(--s) * 1.3);
+}
+.ny-bit-curl svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 640px) {
+  .ny-bit:nth-child(2n) {
+    display: none;
+  }
+}
+
+@keyframes ny-fall {
+  from {
+    translate: 0 -24px;
+  }
+  to {
+    translate: 0 calc(100vh + 24px);
+  }
+}
+@keyframes ny-sway {
+  from {
+    margin-left: calc(var(--drift) * -0.5);
+  }
+  to {
+    margin-left: calc(var(--drift) * 0.5);
+  }
+}
+@keyframes ny-tumble {
+  to {
+    transform: rotate3d(1, var(--ax), 0.2, 360deg);
+  }
+}
+
+/* Sparkles twinkle in turn; the party hat hops when the name is hovered. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-holiday="ano-novo"] .ny-sparkle {
+    animation: ny-twinkle 2.6s var(--ease-soft) infinite;
+  }
+  [data-holiday="ano-novo"] .ny-hat {
+    transition: translate 0.5s var(--ease), rotate 0.5s var(--ease);
+  }
+  [data-holiday="ano-novo"] .site-brand:hover .ny-hat {
+    translate: -1px -3px;
+    rotate: -34deg;
+  }
+}
+@keyframes ny-twinkle {
+  0%,
+  100% {
+    scale: 1;
+    rotate: 0deg;
+    opacity: 1;
+  }
+  50% {
+    scale: 0.55;
+    rotate: 45deg;
+    opacity: 0.45;
+  }
+}
+
+/* Fireworks: across the top of the page around the header. Scrolls away with the page and stays
+   click-through; Fireworks.tsx listens on the window for the pointer. */
+[data-holiday="ano-novo"] .ny-fireworks {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 340px;
+  z-index: 15;
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  [data-holiday="ano-novo"] .ny-fireworks {
+    height: 220px;
+  }
+}
+
+.ny-optout {
+  margin-left: 12px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--faint);
+  cursor: pointer;
+  transition:
+    color 0.2s var(--ease),
+    background-color 0.2s var(--ease);
+}
+.ny-optout:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.ny-count {
+  margin-left: 12px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ny-gold-deep);
+}
+
+/* Skier: Natal's squirrel comes back for the New Year in a gold party hat and a red scarf. It reuses
+   Natal's skier (src/seasonal/natal/Skier.tsx, mounted once in the site layout) and every one of its
+   animations; only the picture changes. This art is cut into four layers (tail, body, scarf ends,
+   pompom) in public/seasonal/ano-novo/, so the arms stay part of the body and the joints below are
+   this picture's own (percentages of the box). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-holiday="ano-novo"] .nt-skier {
+    display: block;
+    position: fixed;
+    inset: auto 0 0 0;
+    height: 170px;
+    z-index: 16;
+    overflow: hidden;
+    pointer-events: none;
+  }
+}
+[data-holiday="ano-novo"] .nt-skier-run {
+  width: 72px;
+}
+[data-holiday="ano-novo"] .nt-sq {
+  aspect-ratio: 850 / 664;
+}
+[data-holiday="ano-novo"] .nt-sq-arm {
+  display: none;
+}
+[data-holiday="ano-novo"] .nt-sq-body {
+  background-image: url("/seasonal/ano-novo/squirrel-body.webp");
+}
+[data-holiday="ano-novo"] .nt-sq-tail-hop,
+[data-holiday="ano-novo"] .nt-sq-wag,
+[data-holiday="ano-novo"] .nt-sq-tail {
+  transform-origin: 28% 72%;
+}
+[data-holiday="ano-novo"] .nt-sq-tail {
+  background-image: url("/seasonal/ano-novo/squirrel-tail.webp");
+}
+[data-holiday="ano-novo"] .nt-sq-scarf {
+  background-image: url("/seasonal/ano-novo/squirrel-scarf.webp");
+  transform-origin: 46.8% 38.9%;
+}
+[data-holiday="ano-novo"] .nt-sq-pom-hop,
+[data-holiday="ano-novo"] .nt-sq-pom {
+  transform-origin: 52.7% 6.6%;
+}
+[data-holiday="ano-novo"] .nt-sq-pom {
+  background-image: url("/seasonal/ano-novo/squirrel-pom.webp");
+}
+@media (max-width: 640px) {
+  [data-holiday="ano-novo"] .nt-skier-run {
+    width: 54px;
+  }
+}
