@@ -14,8 +14,7 @@ import { useEffect, useRef } from "react";
  * resting on it makes it brake to a stop (every one of its own animations slows to zero together,
  * so the run stays in step) and bounce on the spot wagging its tail until the mouse leaves. A
  * click or tap makes it do a backflip and land in a puff of snow. Hidden unless
- * <html data-holiday="natal"> or "ano-novo" (which swaps in its own picture, see
- * src/seasonal/ano-novo/motion.css), and absent under prefers-reduced-motion.
+ * <html data-holiday="natal">, and absent under prefers-reduced-motion.
  */
 const OWN = new Set(["nt-perk", "nt-wag", "nt-flip", "nt-pop"]);
 

@@ -3,8 +3,6 @@
  * to remove it. The window is month-day, inclusive, in the visitor's local time, and wraps over the
  * turn of the year: from the day after Natal ends through 1 January. `?holiday=force` (or
  * `?holiday=ano-novo`) shows it any day; `localStorage["seasonal-optout"] = "ano-novo"` hides it.
- * The skiing squirrel is Natal's (src/seasonal/natal/Skier.tsx) in a party hat: removing Natal
- * removes it here too.
  */
 export const HOLIDAY = "ano-novo";
 
