@@ -990,7 +990,7 @@ a {
   width: 12px;
   height: 1px;
   background: var(--ink);
-  transition: width 0.3s var(--ease);
+  transition: width 0.7s var(--ease-soft);
   flex: none;
 }
 @media (hover: hover) {
@@ -1011,7 +1011,7 @@ a {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
-  transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
+  transition: color 0.6s var(--ease-soft), border-color 0.6s var(--ease-soft);
 }
 .post-link:hover .topic-tag {
   color: var(--ink);
@@ -1042,12 +1042,14 @@ a {
     0 1px 2px rgb(0 0 0 / 0.18),
     0 3px 8px -4px rgb(0 0 0 / 0.3);
   transform-origin: 50% 100%;
-  transition: transform 0.9s var(--ease-soft);
+  transition:
+    transform 0.9s var(--ease-soft),
+    box-shadow 0.9s var(--ease-soft);
 }
 .post-books .book-chip {
   position: relative;
   display: block;
-  cursor: zoom-in;
+  cursor: pointer;
   transition: margin-left 0.9s var(--ease-soft);
 }
 .post-books .book-chip + .book-chip {
@@ -1061,10 +1063,25 @@ a {
     margin-left: 0.15em;
   }
 }
-/* A tapped cover grows a little and names its book. */
+/* A hovered or tapped cover grows a little and names its book. */
 .post-books .book-chip.is-picked {
   z-index: 2;
-  cursor: zoom-out;
+}
+@media (hover: hover) {
+  .post-books .book-chip:hover {
+    z-index: 2;
+  }
+  .post-link .post-books .book-chip:hover .book-thumb {
+    transform: translateY(-4px) scale(1.7);
+    box-shadow:
+      inset 0 0 0 0.5px rgb(0 0 0 / 0.12),
+      0 2px 4px rgb(0 0 0 / 0.16),
+      0 10px 20px -8px rgb(0 0 0 / 0.35);
+  }
+  .book-chip:hover .book-tip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 .post-link .post-books .book-chip.is-picked .book-thumb {
   transform: translateY(-4px) scale(1.7);
@@ -1245,15 +1262,18 @@ a:hover .arrow[data-dir="out"] {
   border-radius: 6px;
   box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.28);
   opacity: 0;
-  transform: translateY(6px) scale(0.97);
+  transform: translateY(8px) scale(0.96);
   transform-origin: top left;
   transition:
-    opacity 0.35s var(--ease-soft),
-    transform 0.6s var(--ease);
+    opacity 0.5s var(--ease-soft),
+    transform 0.7s var(--ease-soft);
 }
 .post-peek.is-open .post-peek-inner {
   opacity: 1;
   transform: none;
+  transition:
+    opacity 0.6s var(--ease-soft),
+    transform 0.9s var(--ease);
 }
 .post-peek-banner {
   position: relative;
