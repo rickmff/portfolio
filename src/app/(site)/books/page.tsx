@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "@/components/LocaleLink";
-import { Arrow } from "@/components/Arrow";
 import { BookShelf } from "@/components/BookShelf";
 import { readAndReading, toShelfBook } from "@/lib/books";
 import { getBooks } from "@/lib/data";
@@ -29,16 +27,8 @@ export default async function BooksPage() {
   ];
   return (
     <>
-      <section className="wrap page-title reveal">
-        <p className="eyebrow" style={{ margin: 0 }}>{t.books.eyebrow}</p>
-        <h1>{t.books.title}</h1>
-        <p style={{ margin: "28px 0 0", fontSize: 13 }}>
-          <Link href="/quotes" className="link-muted with-arrow">
-            {t.quotes.link} <Arrow />
-          </Link>
-        </p>
-      </section>
-      <section className="wrap section">
+      <section className="wrap section page-first">
+        <h1 className="sr-only">{t.books.eyebrow}</h1>
         <BookShelf shelves={shelves} initialOpen={books.find((b) => b.status === "reading")?.id} priority />
       </section>
     </>

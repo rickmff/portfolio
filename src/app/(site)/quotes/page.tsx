@@ -20,11 +20,8 @@ export default async function QuotesPage() {
     .sort((a, b) => Number(b.status === "reading") - Number(a.status === "reading"));
   return (
     <>
-      <section className="wrap page-title reveal">
-        <p className="eyebrow" style={{ margin: 0 }}>{t.quotes.eyebrow}</p>
-        <h1>{t.quotes.title}</h1>
-      </section>
-      <section className="wrap section">
+      <section className="wrap section page-first">
+        <h1 className="sr-only">{t.quotes.eyebrow}</h1>
         {quoted.length ? (
           <ol className="quote-list">
             {quoted.map((b) => (
