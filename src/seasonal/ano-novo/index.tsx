@@ -5,6 +5,7 @@ import { GATE_SCRIPT } from "./gate";
 export { AnoNovoSparkles } from "./Decorations";
 export { AnoNovoConfetti } from "./Confetti";
 export { AnoNovoFireworks } from "./Fireworks";
+export { AnoNovoIntro } from "./Intro";
 export { AnoNovoCountdown } from "./Countdown";
 export { AnoNovoOptOut } from "./OptOut";
 
