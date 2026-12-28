@@ -993,9 +993,17 @@ a {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 17px;
-  letter-spacing: -0.01em;
+  font-size: 20px;
+  letter-spacing: -0.015em;
   transition: opacity 0.6s var(--ease-soft);
+}
+.year-row > .mono,
+.post-link > .mono {
+  font-size: 13px;
+}
+/* The year sits on the first title's line. */
+.year-row > .mono {
+  line-height: 26px;
 }
 /* While one post is hovered, the others step back. */
 @media (hover: hover) {
@@ -1024,7 +1032,7 @@ a {
   border: 1px solid var(--line);
   border-radius: 999px;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.3;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1037,6 +1045,7 @@ a {
 }
 .post-link-title {
   flex: 1;
+  line-height: 1.3;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1149,16 +1158,30 @@ a {
   gap: 10px;
 }
 @media (max-width: 640px) {
+  .year-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .year-row > .mono {
+    line-height: 1;
+  }
   .post-link {
     align-items: flex-start;
+    gap: 10px;
+    font-size: 18px;
   }
   .post-link .dash {
-    margin-top: 0.75em;
+    width: 10px;
+    margin-top: 0.65em;
+  }
+  .post-link > .mono {
+    font-size: 12px;
+    line-height: 23px;
   }
   .post-link-title {
     flex-direction: column;
     align-items: flex-start;
-    gap: 6px;
+    gap: 8px;
   }
 }
 
