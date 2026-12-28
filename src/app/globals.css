@@ -322,6 +322,10 @@ a {
     inset: 0 auto auto 0;
     width: calc(100% + var(--grow));
     height: 100%;
+    /* At rest the frame reaches past the card. If that part caught the pointer, hovering it would
+       shrink the frame back inside, out from under the cursor, and the card would flicker. Only
+       the card's own box starts the hover; the frame takes the pointer once it is back inside. */
+    pointer-events: none;
     transition:
       height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
       width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -338,6 +342,7 @@ a {
     width: 100%;
     height: calc(100% - var(--info));
     translate: none;
+    pointer-events: auto;
   }
 }
 @media (hover: hover) and (min-width: 1340px) and (prefers-reduced-motion: reduce) {
