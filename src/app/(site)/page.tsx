@@ -38,9 +38,7 @@ export default async function Home() {
         <h1 className="sr-only">
           {settings.name} · {settings.role}
         </h1>
-        <div className="wrap section-head center">
-          <h2>{t.home.latestWork}</h2>
-        </div>
+        <h2 className="sr-only">{t.home.latestWork}</h2>
         <div id="work-gallery">
           <WorkGallery projects={projects} />
         </div>
@@ -48,9 +46,7 @@ export default async function Home() {
 
       {shelf.length ? (
         <section id="books" className="wrap section" data-sr-delay="120">
-          <div className="section-head center">
-            <h2>{t.home.recentlyRead}</h2>
-          </div>
+          <h2 className="sr-only">{t.home.recentlyRead}</h2>
           <BookShelf
             shelves={[{ books: shelf.map(toShelfBook) }]}
             initialOpen={shelf[0].id}
@@ -63,9 +59,7 @@ export default async function Home() {
       ) : null}
 
       <section id="writing" className="wrap section" style={{ maxWidth: 720 }} data-sr-delay="280">
-        <div className="section-head center">
-          <h2>{t.home.writing}</h2>
-        </div>
+        <h2 className="sr-only">{t.home.writing}</h2>
         <WritingList posts={posts} t={t} />
         <p className="section-more">
           <Link href="/blog" className="link-muted with-arrow">{t.home.allWriting} <Arrow /></Link>
