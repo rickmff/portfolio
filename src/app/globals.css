@@ -947,6 +947,13 @@ a {
   gap: 12px;
   font-size: 17px;
   letter-spacing: -0.01em;
+  transition: opacity 0.6s var(--ease-soft);
+}
+/* While one post is hovered, the others step back. */
+@media (hover: hover) {
+  .year-row:has(.post-link:hover) .post-link:not(:hover) {
+    opacity: 0.4;
+  }
 }
 .post-link .dash {
   display: inline-block;
@@ -1079,7 +1086,10 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .post-books .book-thumb,
   .post-books .book-chip,
-  .book-tip {
+  .book-tip,
+  .post-link,
+  .post-link .dash,
+  .post-peek-inner {
     transition: none;
   }
 }
@@ -1174,17 +1184,21 @@ a:hover .arrow[data-dir="out"] {
   border-radius: 6px;
   box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.28);
   opacity: 0;
+  filter: blur(6px);
   transform: translateY(8px) scale(0.96);
   transform-origin: top left;
   transition:
     opacity 0.5s var(--ease-soft),
+    filter 0.5s var(--ease-soft),
     transform 0.7s var(--ease-soft);
 }
 .post-peek.is-open .post-peek-inner {
   opacity: 1;
+  filter: none;
   transform: none;
   transition:
     opacity 0.6s var(--ease-soft),
+    filter 0.6s var(--ease-soft),
     transform 0.9s var(--ease);
 }
 .post-peek-banner {
@@ -1900,7 +1914,9 @@ html.is-leaving main {
 .year-row.sr .post-row .dash {
   scale: 0 1;
   transform-origin: left center;
-  transition: scale 0.9s var(--ease) calc(var(--post-delay) + 150ms);
+  transition:
+    scale 0.9s var(--ease) calc(var(--post-delay) + 150ms),
+    width 0.7s var(--ease-soft);
 }
 .year-row.sr.sr-in > .mono,
 .year-row.sr.sr-in .post-row {
