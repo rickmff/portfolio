@@ -253,6 +253,32 @@ a {
   border-radius: 6px;
   box-shadow: 0 12px 28px -14px rgb(0 0 0 / 0.35);
 }
+/* The films and posters are 16:9. At rest the frame is taller than that (it also covers the
+   space the title rises into), so the desktop capture keeps its own 16:9 box at the top instead
+   of being cropped at the sides, and the project's tint fills the strip below it. A soft fade
+   joins the two; it goes away on hover, when the frame shortens to exactly 16:9. */
+.work-grid:not([data-view="mobile"]) .frame-desktop {
+  inset: 0 0 auto;
+  aspect-ratio: 16 / 9;
+}
+.work-grid:not([data-view="mobile"]) .frame-desktop::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 16px;
+  background: linear-gradient(to bottom, transparent, var(--tint, transparent));
+  pointer-events: none;
+  transition: opacity 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.work-card:hover .frame-desktop::after,
+.work-card:has(:focus-visible) .frame-desktop::after {
+  opacity: 0;
+}
+@media (hover: none) {
+  .work-grid:not([data-view="mobile"]) .frame-desktop::after {
+    content: none;
+  }
+}
 /* "Show more" under the gallery, quiet like the section links ("All books"). */
 .work-more {
   margin-top: 64px;
