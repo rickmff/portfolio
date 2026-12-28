@@ -1,0 +1,53 @@
+/* Ano Novo. Everything keys off <html data-holiday="ano-novo">, set by gate.ts before paint, so
+   without it the site renders exactly as before. The red is the site's own --accent; gold and a
+   deep blue join it for the fireworks and confetti, both dark enough to read on the page. The page
+   takes a faint champagne tint instead of pure white (Natal took a snowy blue), with the surface
+   and hairline colours shifted to match. */
+[data-holiday="ano-novo"] {
+  --bg: #faf8f3;
+  --surface: #f2eee5;
+  --line: #ebe6da;
+  --ny-gold: #c9962b;
+  --ny-gold-deep: #a8741a;
+  --ny-blue: #3d5fd1;
+}
+
+.ny-sparkles,
+.ny-optout,
+.ny-count {
+  display: none;
+}
+
+[data-holiday="ano-novo"] .hero {
+  position: relative;
+}
+
+/* Sparkles: three four-point stars in gold, off the headline's top-right corner. */
+[data-holiday="ano-novo"] .ny-sparkles {
+  display: block;
+  position: absolute;
+  top: 128px;
+  left: calc(50% + 210px);
+  width: 72px;
+  height: 48px;
+  pointer-events: none;
+}
+.ny-sparkle {
+  position: absolute;
+  display: block;
+  fill: var(--ny-gold);
+}
+@media (max-width: 640px) {
+  [data-holiday="ano-novo"] .ny-sparkles {
+    top: 52px;
+    left: auto;
+    right: 20px;
+    scale: 0.9;
+    transform-origin: top right;
+  }
+}
+
+[data-holiday="ano-novo"] .ny-optout,
+[data-holiday="ano-novo"] .ny-count {
+  display: inline;
+}
