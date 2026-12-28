@@ -2,10 +2,7 @@ import { Arrow } from "@/components/Arrow";
 import type { Metadata } from "next";
 import Link from "@/components/LocaleLink";
 import { BookShelf } from "@/components/BookShelf";
-import { HeroLines } from "@/components/HeroLines";
 import { WorkGallery } from "@/components/WorkGallery";
-import { ScrollCue } from "@/components/ScrollCue";
-import { HideAtTop } from "@/components/HideAtTop";
 import { WritingList } from "@/components/WritingList";
 import { GitHubActivity } from "@/components/GitHubActivity";
 import { githubFlag } from "@/flags";
@@ -14,9 +11,6 @@ import { fillShelf, readAndReading, toShelfBook } from "@/lib/books";
 import { getBooks, getPublishedPosts, getPublishedProjects, getSettings } from "@/lib/data";
 import { getDict } from "@/lib/i18n/server";
 import { metaFor } from "@/lib/seo";
-import { HalloweenBats } from "@/seasonal/halloween"; // seasonal:halloween
-import { NatalSnow } from "@/seasonal/natal"; // seasonal:natal
-import { AnoNovoSparkles } from "@/seasonal/ano-novo"; // seasonal:ano-novo
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,40 +34,15 @@ export default async function Home() {
 
   return (
     <>
-      <section className="wrap hero">
-        <HalloweenBats /> {/* seasonal:halloween */}
-        <NatalSnow /> {/* seasonal:natal */}
-        <AnoNovoSparkles /> {/* seasonal:ano-novo */}
+      <section id="work" className="section work-first">
         <h1 className="sr-only">
           {settings.name} · {settings.role}
         </h1>
-        <HeroLines text={settings.hero} />
-        {settings.heroBy ? (
-          <p className="hero-by hero-after">
-            —{" "}
-            {settings.heroByUrl ? (
-              <a href={settings.heroByUrl} target="_blank" rel="noopener noreferrer" className="link-muted">
-                {settings.heroBy}
-              </a>
-            ) : (
-              settings.heroBy
-            )}
-          </p>
-        ) : null}
-        {settings.now ? (
-          <p className="muted hero-after" style={{ margin: "48px auto 0", maxWidth: 420, fontSize: 13 }}>
-            {t.home.now} — {settings.now}
-          </p>
-        ) : null}
-        {projects.length ? <ScrollCue href="#work-gallery" label={t.home.latestWork} /> : null}
-      </section>
-
-      <section id="work" className="section">
         <div className="wrap section-head center">
-          <HideAtTop>{t.home.latestWork}</HideAtTop>
+          <h2>{t.home.latestWork}</h2>
         </div>
         <div id="work-gallery">
-          <WorkGallery projects={projects} hideAtTop />
+          <WorkGallery projects={projects} />
         </div>
       </section>
 
