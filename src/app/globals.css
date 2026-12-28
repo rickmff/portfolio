@@ -1001,6 +1001,10 @@ a {
 .post-link > .mono {
   font-size: 13px;
 }
+/* The year sits on the first title's line. */
+.year-row > .mono {
+  line-height: 26px;
+}
 /* While one post is hovered, the others step back. */
 @media (hover: hover) {
   .year-row:has(.post-link:hover) .post-link:not(:hover) {
@@ -1154,17 +1158,30 @@ a {
   gap: 10px;
 }
 @media (max-width: 640px) {
+  .year-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .year-row > .mono {
+    line-height: 1;
+  }
   .post-link {
     align-items: flex-start;
+    gap: 10px;
     font-size: 18px;
   }
   .post-link .dash {
-    margin-top: 0.75em;
+    width: 10px;
+    margin-top: 0.65em;
+  }
+  .post-link > .mono {
+    font-size: 12px;
+    line-height: 23px;
   }
   .post-link-title {
     flex-direction: column;
     align-items: flex-start;
-    gap: 6px;
+    gap: 8px;
   }
 }
 

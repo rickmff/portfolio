@@ -22,7 +22,7 @@ export async function WritingList({ posts, t }: { posts: Post[]; t: Dict }) {
     <div>
       {[...byYear.entries()].map(([year, list]) => (
         <div key={year} className="year-row">
-          <span className="mono" style={{ color: "var(--faint)", paddingTop: 7 }}>{year}</span>
+          <span className="mono" style={{ color: "var(--faint)" }}>{year}</span>
           <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
             {list.map((p) => (
               <div key={p.id} className="post-row" style={{ "--i": Math.min(n++, 12) } as CSSProperties}>
