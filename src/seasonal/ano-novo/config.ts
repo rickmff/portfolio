@@ -25,3 +25,9 @@ export function nextYear(now = new Date()) {
 export function untilMidnight(now = new Date()) {
   return new Date(nextYear(now), 0, 1).getTime() - now.getTime();
 }
+
+/** Set on <html> by the gate while the opening firework plays; once per browser session. */
+export const INTRO_ATTR = "data-ny-intro";
+export const INTRO_SEEN_KEY = "ny-intro-seen";
+/** Window event fired when the opening has cleared and the page shows. */
+export const INTRO_DONE = "ny:intro-done";

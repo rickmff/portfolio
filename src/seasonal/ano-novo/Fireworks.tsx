@@ -2,19 +2,21 @@
 
 import { useEffect, useRef } from "react";
 import { bang, prime, unlock, whistle } from "./boom";
-import { HOLIDAY, untilMidnight } from "./config";
+import { HOLIDAY, INTRO_ATTR, INTRO_DONE, untilMidnight } from "./config";
 
 /*
- * Fireworks across the top of the page, around the header: the New Year's twin of Natal's
- * garland. Drawn on a 2D canvas, every spark a short fading trail, in the holiday's gold, the
+ * Fireworks over the page: the New Year's twin of Natal's garland. Drawn on a fixed, click-through
+ * 2D canvas the size of the window, every spark a short fading trail, in the holiday's gold, the
  * site's red and a deep blue, all dark enough to read on the light page.
- * - Entrance: as the page loads, three rockets climb and burst over the header, one on each side
- *   and one in the middle (five on 1 January).
- * - After that a single firework goes up somewhere every few seconds.
- * - The pointer plays with it: moving the mouse over the top of the page throws sparks off the
- *   cursor like a sparkler, and a click or tap there (not on a link) launches a rocket that bursts
- *   right where it was pressed, with a whistle, a bang and a crackle (boom.ts).
- * - At the visitor's local midnight of 1 January, if the page is open, a grand finale.
+ * - Entrance: once the opening (Intro.tsx) has cleared, three rockets burst over the header, one
+ *   on each side and one in the middle (five on 1 January).
+ * - After that a single firework goes up over the header every few seconds, only while the top of
+ *   the page is in view. These are silent.
+ * - The pointer plays with it: moving the mouse over the header throws sparks off the cursor like
+ *   a sparkler, and a click or tap anywhere on the page's background (not on a link, a control or
+ *   text) launches a rocket that bursts right where it was pressed. Only these make a sound: a
+ *   whistle, a bang and a crackle (boom.ts).
+ * - At the visitor's local midnight of 1 January, if the page is open, a silent grand finale.
  * It only starts while <html data-holiday="ano-novo"> is set, stops when the visitor opts out,
  * sleeps when scrolled away or the tab is hidden, and draws nothing under prefers-reduced-motion.
  */
@@ -51,6 +53,7 @@ type Rocket = {
 
 const GRAVITY = 70;
 const FADE_EDGE = 70;
+const INTERACTIVE = "a, button, input, textarea, select, label, summary, video, audio, iframe, img, [role=button], [contenteditable]";
 const MAX_ROCKETS = 7;
 const MAX_SPARKS = 900;
 
@@ -101,8 +104,7 @@ function start(canvas: HTMLCanvasElement) {
 
   const burst = (r: Rocket) => {
     const { x1: x, y1: y, kind, color } = r;
-    const pan = (x / Math.max(1, w)) * 1.6 - 0.8;
-    bang(pan, r.loud, kind === "willow" ? 1 : 0.45, r.press);
+    if (r.press) bang((x / Math.max(1, w)) * 1.6 - 0.8, r.loud, kind === "willow" ? 1 : 0.45, true);
     flashes.push({ x, y, age: 0, r: 26 * scale });
     if (kind === "ring") {
       const n = 48;
@@ -138,12 +140,12 @@ function start(canvas: HTMLCanvasElement) {
 
   const launch = (x: number, y: number, opts: { loud?: number; press?: boolean; kind?: Kind; color?: string } = {}) => {
     if (rockets.length >= MAX_ROCKETS || still.matches) return;
-    const loud = opts.loud ?? 0.4;
+    const loud = opts.loud ?? 0.85;
     const dur = rnd(0.75, 0.95);
     const x0 = x + rnd(-30, 30) * scale;
     rockets.push({
       x0,
-      y0: h + 6,
+      y0: opts.press ? h + 6 : Math.min(h + 6, band() + 40),
       x1: x,
       y1: y,
       age: 0,
@@ -153,11 +155,12 @@ function start(canvas: HTMLCanvasElement) {
       loud,
       press: !!opts.press,
     });
-    whistle((x / Math.max(1, w)) * 1.6 - 0.8, dur, loud, opts.press);
+    if (opts.press) whistle((x / Math.max(1, w)) * 1.6 - 0.8, dur, loud, true);
     wake();
   };
 
-  const high = () => rnd(0.28, 0.5) * h;
+  const band = () => Math.min(h, w < 640 ? 220 : 340);
+  const high = () => rnd(0.28, 0.5) * band();
 
   const step = (dt: number) => {
     for (let i = rockets.length - 1; i >= 0; i--) {
@@ -240,7 +243,7 @@ function start(canvas: HTMLCanvasElement) {
       const x = r.x0 + (r.x1 - r.x0) * ease(t);
       const y = r.y0 + (r.y1 - r.y0) * ease(t);
       ctx.fillStyle = DEEP;
-      ctx.globalAlpha = Math.max(0, Math.min(1, (h - y) / FADE_EDGE));
+      ctx.globalAlpha = Math.min(1, t * 6);
       ctx.beginPath();
       ctx.arc(x, y, 1.6, 0, Math.PI * 2);
       ctx.fill();
@@ -262,7 +265,7 @@ function start(canvas: HTMLCanvasElement) {
     if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
   }
 
-  const awake = () => visible && !document.hidden && !still.matches;
+  const awake = () => visible && !document.hidden && !still.matches && window.scrollY < band() * 0.6;
 
   const idle = () => {
     later(rnd(6000, 10000), () => {
@@ -274,15 +277,20 @@ function start(canvas: HTMLCanvasElement) {
   const now = new Date();
   const newYearsDay = now.getMonth() === 0 && now.getDate() === 1;
   const opening = newYearsDay ? [0.15, 0.85, 0.5, 0.32, 0.68] : [0.18, 0.82, 0.5];
-  opening.forEach((fx, i) =>
-    later(450 + i * 330, () => {
-      if (awake()) launch(fx * w, high(), { kind: i === 2 ? "willow" : undefined, color: [RED, BLUE, GOLD, RED, BLUE][i] });
-    }),
-  );
-  later(450 + opening.length * 330, idle);
+  const open = () => {
+    opening.forEach((fx, i) =>
+      later(250 + i * 330, () => {
+        if (awake()) launch(fx * w, high(), { kind: i === 2 ? "willow" : undefined, color: [RED, BLUE, GOLD, RED, BLUE][i] });
+      }),
+    );
+    later(250 + opening.length * 330, idle);
+  };
+  const root = document.documentElement;
+  if (root.hasAttribute(INTRO_ATTR)) window.addEventListener(INTRO_DONE, open, { once: true });
+  else open();
 
   const finale = () => {
-    for (let i = 0; i < 16; i++) later(i * 300 + rnd(0, 150), () => launch(rnd(0.08, 0.92) * w, high(), { loud: 0.7 }));
+    for (let i = 0; i < 16; i++) later(i * 300 + rnd(0, 150), () => launch(rnd(0.08, 0.92) * w, rnd(0.15, 0.45) * h));
   };
   const toMidnight = untilMidnight();
   if (toMidnight > 0 && toMidnight < 6 * 3600 * 1000) later(toMidnight, finale);
@@ -292,10 +300,12 @@ function start(canvas: HTMLCanvasElement) {
    * on the window instead and only react, never consume the event.
    */
   let lastSpark = 0;
-  const inBand = (e: PointerEvent) => {
-    const box = canvas.getBoundingClientRect();
-    const x = e.clientX - box.left, y = e.clientY - box.top;
-    return y >= 0 && y <= box.height - FADE_EDGE * 0.5 && x >= 0 && x <= box.width ? [x, y] : null;
+  const inBand = (e: PointerEvent) => (e.clientY + window.scrollY <= band() - FADE_EDGE * 0.5 ? [e.clientX, e.clientY] : null);
+  const onBackground = (e: PointerEvent) => {
+    const t = e.target;
+    if (!(t instanceof Element) || t.closest(INTERACTIVE) || root.hasAttribute(INTRO_ATTR)) return false;
+    for (const n of t.childNodes) if (n.nodeType === Node.TEXT_NODE && n.textContent?.trim()) return false;
+    return true;
   };
   const onMove = (e: PointerEvent) => {
     if (e.pointerType === "touch" || still.matches) return;
@@ -311,12 +321,9 @@ function start(canvas: HTMLCanvasElement) {
   const onDown = (e: PointerEvent) => {
     const touch = e.pointerType === "touch";
     if (!touch) prime();
-    if (still.matches) return;
-    const p = inBand(e);
-    if (!p) return;
-    if (e.target instanceof Element && e.target.closest("a, button, input, textarea, select, label")) return;
+    if (still.matches || e.button > 0 || !onBackground(e)) return;
     if (touch) prime();
-    launch(p[0], p[1], { loud: 0.85, press: true });
+    launch(e.clientX, e.clientY, { press: true });
   };
 
   const io = new IntersectionObserver(([e]) => {
@@ -347,6 +354,7 @@ function start(canvas: HTMLCanvasElement) {
     window.removeEventListener("pointerdown", onDown);
     window.removeEventListener("pointerup", unlock);
     window.removeEventListener("keydown", prime);
+    window.removeEventListener(INTRO_DONE, open);
     delete canvas.dataset.live;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
   };
