@@ -62,11 +62,8 @@ export default async function AboutPage() {
           breadcrumbs(locale, [{ name: settings.name, path: "/" }, { name: t.about.eyebrow, path: "/about" }]),
         ]}
       />
-      <header className="wrap page-title reveal">
-        <p className="eyebrow" style={{ margin: 0 }}>{t.about.eyebrow}</p>
-        <h1>{settings.name}</h1>
-      </header>
-      <div className="wrap">
+      <div className="wrap page-first">
+        <h1 className="sr-only">{settings.name}</h1>
         <div className="prose about">
           <div dangerouslySetInnerHTML={{ __html: renderMarkdown(before) }} />
           {list}

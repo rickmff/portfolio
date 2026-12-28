@@ -14,11 +14,8 @@ export default async function WorkPage() {
   const [projects, t] = await Promise.all([getPublishedProjects(), getDict()]);
   return (
     <>
-      <section className="wrap page-title reveal">
-        <p className="eyebrow" style={{ margin: 0 }}>{t.work.eyebrow}</p>
-        <h1>{t.work.title}</h1>
-      </section>
-      <section className="wrap section">
+      <section className="wrap section page-first">
+        <h1 className="sr-only">{t.work.eyebrow}</h1>
         {projects.length ? (
           <ProjectGallery
             projects={projects.map((p) => ({

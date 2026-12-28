@@ -26,11 +26,8 @@ export default async function HarnessPage() {
 
   return (
     <>
-      <section className="wrap page-title reveal">
-        <p className="eyebrow" style={{ margin: 0 }}>{t.harness.eyebrow}</p>
-        <h1>{t.harness.title}</h1>
-      </section>
-      <section className="wrap section harness" style={{ maxWidth: 720 }}>
+      <section className="wrap section page-first harness" style={{ maxWidth: 720 }}>
+        <h1 className="sr-only">{t.harness.eyebrow}</h1>
         {items.length === 0 ? <p className="muted" style={{ textAlign: "center" }}>{t.harness.empty}</p> : null}
         {[...groups].map(([category, list]) => (
           <div key={category} className="harness-group">
