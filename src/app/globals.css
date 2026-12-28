@@ -327,10 +327,46 @@ a {
 .work-card:has(:focus-visible) .work-media {
   height: calc(100% - var(--info));
 }
-/* The films and posters are 16:9, and so is the frame in the Desktop view: it keeps that height
-   at rest too, so nothing is cropped, and the title and summary only fade in below it. */
-.work-grid:not([data-view="mobile"]) .work-media {
-  height: calc(100% - var(--info));
+/* The films and posters are 16:9. At rest the frame is as tall as the whole card, so to stay
+   16:9 it also grows wider, outward into the page margin: cards in the left column grow to the
+   left, cards in the right column to the right, and a lone last card to both sides. On hover it
+   goes back to the card's width and exact 16:9. Windows too narrow for that margin keep the
+   frame at 16:9 at rest, with the title fading in below it. */
+@media (hover: hover) and (min-width: 641px) {
+  .work-grid:not([data-view="mobile"]) .work-media {
+    height: calc(100% - var(--info));
+  }
+}
+@media (hover: hover) and (min-width: 1340px) {
+  .work-grid:not([data-view="mobile"]) .work-card {
+    --grow: min(var(--info) * 16 / 9, (100vw - 1180px) / 2 - 16px);
+  }
+  .work-grid:not([data-view="mobile"]) .work-media {
+    inset: 0 auto auto 0;
+    width: calc(100% + var(--grow));
+    height: 100%;
+    transition:
+      height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+      width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+      translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .work-grid:not([data-view="mobile"]) .work-card:nth-child(odd) .work-media {
+    translate: calc(-1 * var(--grow)) 0;
+  }
+  .work-grid:not([data-view="mobile"]) .work-card:nth-child(odd):last-child .work-media {
+    translate: calc(-0.5 * var(--grow)) 0;
+  }
+  .work-grid:not([data-view="mobile"]) .work-card:hover .work-media,
+  .work-grid:not([data-view="mobile"]) .work-card:has(:focus-visible) .work-media {
+    width: 100%;
+    height: calc(100% - var(--info));
+    translate: none;
+  }
+}
+@media (hover: hover) and (min-width: 1340px) and (prefers-reduced-motion: reduce) {
+  .work-grid:not([data-view="mobile"]) .work-media {
+    transition: none;
+  }
 }
 .work-card:hover .work-info,
 .work-card:has(:focus-visible) .work-info {
