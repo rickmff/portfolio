@@ -314,6 +314,9 @@ a {
   padding-inline: 2px;
   opacity: 0;
   translate: 0 4px;
+  /* Hidden, it sits 4px below the card. If it caught the pointer there, hovering it would lift
+     it back inside, drop the hover and drop it again, and the card would flicker at its edge. */
+  pointer-events: none;
   transition:
     opacity 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
     translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -326,6 +329,7 @@ a {
 .work-card:has(:focus-visible) .work-info {
   opacity: 1;
   translate: none;
+  pointer-events: auto;
 }
 @media (hover: none) {
   .work-media {
@@ -334,6 +338,7 @@ a {
   .work-info {
     opacity: 1;
     translate: none;
+    pointer-events: auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {
