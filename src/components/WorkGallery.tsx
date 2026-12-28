@@ -130,7 +130,7 @@ function WorkCard({
       <Link
         href={`/work/${p.slug}`}
         className="frame"
-        style={{ background: p.tint, "--tint": p.tint } as CSSProperties}
+        style={{ background: p.tint }}
         aria-label={p.title}
       >
         {showcase ? (
