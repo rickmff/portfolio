@@ -253,29 +253,6 @@ a {
   border-radius: 6px;
   box-shadow: 0 12px 28px -14px rgb(0 0 0 / 0.35);
 }
-/* "Show more" under the gallery, quiet like the section links ("All books"). */
-.work-more {
-  margin-top: 64px;
-}
-.work-more button {
-  padding: 6px 4px;
-  border: 0;
-  background: none;
-  font: inherit;
-  cursor: pointer;
-  transition: color 0.25s var(--ease);
-}
-.work-more .arrow {
-  transition: transform 0.3s var(--ease);
-}
-.with-arrow:hover .arrow[data-dir="up"] {
-  transform: translateY(-2px) rotate(-90deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .work-more .arrow {
-    transition: none;
-  }
-}
 /* Each card is a fixed box: the frame fills all of it at rest. On hover (or keyboard focus) the
    frame shortens from the bottom and the title, year and summary rise into the space it leaves,
    the way quire.fyi's gallery cards do. The box never changes size, so rows never move.
