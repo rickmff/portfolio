@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-/** What fades in as it enters the viewport and out again as it leaves. */
+/** What fades in as it enters the viewport, and out again as it leaves at the bottom. */
 const TARGETS = [
   ".section-head",
   ".work-card",
@@ -40,6 +40,11 @@ export function ScrollReveal() {
             el.style.setProperty("--sr-delay", `${base + Math.min(i++, 6) * 110}ms`);
             el.classList.add("sr-in");
           } else {
+            // Content that leaves at the top stays shown. Hidden, it would move, and at some scroll
+            // positions that move alone takes it back over the line: it would show, hide and show
+            // again for as long as the page rests there.
+            const r = e.boundingClientRect;
+            if (r.top + r.bottom < window.innerHeight) continue;
             el.style.setProperty("--sr-delay", "0ms");
             el.classList.remove("sr-in");
           }
