@@ -1918,6 +1918,9 @@ html.is-leaving main {
     opacity 1.4s var(--ease) var(--sr-delay, 0ms),
     transform 1.6s var(--ease) var(--sr-delay, 0ms);
 }
+.sr.sr-above {
+  transform: translateY(-28px);
+}
 .sr.sr-in {
   opacity: 1;
   transform: none;

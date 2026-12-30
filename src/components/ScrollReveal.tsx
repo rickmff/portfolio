@@ -42,6 +42,11 @@ export function ScrollReveal() {
           } else {
             el.style.setProperty("--sr-delay", "0ms");
             el.classList.remove("sr-in");
+            // Hidden content sits 28px further out of view on the side it left by. Pushed down after
+            // leaving at the top, it would slide back into view, show, rise out and hide again, and
+            // keep doing so for as long as the page rests at that scroll position.
+            const r = e.boundingClientRect;
+            el.classList.toggle("sr-above", r.top + r.bottom < window.innerHeight);
           }
         }
       },
