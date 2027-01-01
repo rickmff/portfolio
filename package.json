@@ -21,11 +21,11 @@
     "eval:avatar": "tsx --env-file-if-exists=.env.local scripts/eval-avatar.mts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.24.0",
+    "@anthropic-ai/sdk": "^1.25.0",
     "@flags-sdk/vercel": "^1.6.5",
     "@floating-ui/dom": "^1.8.1",
     "@libsql/client": "^0.18.0",
-    "@radix-ui/react-popover": "^1.4.1",
+    "@radix-ui/react-popover": "^1.5.1",
     "@tiptap/core": "^3.35.3",
     "@tiptap/extension-blockquote": "^3.35.3",
     "@tiptap/extension-code": "^3.35.3",
@@ -51,8 +51,8 @@
     "geist": "^1.10.0",
     "highlight.js": "^11.13.0",
     "jose": "^6.3.1",
-    "lucide-react": "^1.95.0",
-    "marked": "^18.4.2",
+    "lucide-react": "^1.96.0",
+    "marked": "^18.4.5",
     "marked-alert": "^2.1.2",
     "marked-footnote": "^1.4.0",
     "marked-gfm-heading-id": "^4.1.5",
@@ -77,7 +77,7 @@
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
     "playwright": "1.66.1",
-    "postgres": "^4.3.0",
+    "postgres": "^4.4.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3"
