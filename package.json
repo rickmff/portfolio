@@ -75,7 +75,7 @@
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
-    "eslint-config-next": "15.5.29",
+    "eslint-config-next": "16.5.3",
     "playwright": "1.66.1",
     "postgres": "^4.3.0",
     "tailwindcss": "^4",
